@@ -418,3 +418,262 @@ mod tests {
         assert_eq!(ed2.document().text(), "x y z");
     }
 }
+
+// ---------- P1.7 扩展：注释、制表符、标题大小写、日期时间 ----------
+
+/// 逐行加/去行注释。`marker` 如 `//` 或 `#`；去注释时允许前导空白与 marker 后一个空格。
+pub fn toggle_line_comment(
+    ed: &mut Editor,
+    marker: &str,
+    uncomment: bool,
+) -> Result<bool, DocError> {
+    let marker = marker.trim();
+    if marker.is_empty() {
+        return Ok(false);
+    }
+    map_whole(ed, |text| {
+        let trailing = text.ends_with('\n');
+        let body = text.strip_suffix('\n').unwrap_or(text);
+        let body = body.strip_suffix('\r').unwrap_or(body);
+        let lines: Vec<&str> = body
+            .split('\n')
+            .map(|l| l.strip_suffix('\r').unwrap_or(l))
+            .collect();
+        let non_empty: Vec<&str> = lines
+            .iter()
+            .copied()
+            .filter(|l| !l.trim().is_empty())
+            .collect();
+        if non_empty.is_empty() {
+            return text.to_owned();
+        }
+        let all_commented = non_empty.iter().all(|l| {
+            let t = l.trim_start();
+            t.starts_with(marker)
+        });
+        let do_uncomment = uncomment || all_commented;
+        let out: Vec<String> = lines
+            .iter()
+            .map(|l| {
+                if l.trim().is_empty() {
+                    (*l).to_owned()
+                } else if do_uncomment {
+                    let indent_len = l.len() - l.trim_start().len();
+                    let (indent, rest) = l.split_at(indent_len);
+                    if let Some(after) = rest.strip_prefix(marker) {
+                        let after = after.strip_prefix(' ').unwrap_or(after);
+                        format!("{indent}{after}")
+                    } else {
+                        (*l).to_owned()
+                    }
+                } else {
+                    let indent_len = l.len() - l.trim_start().len();
+                    let (indent, rest) = l.split_at(indent_len);
+                    format!("{indent}{marker} {rest}")
+                }
+            })
+            .collect();
+        let mut result = out.join("\n");
+        if trailing {
+            result.push('\n');
+        }
+        result
+    })
+}
+
+/// Tab → 空格。`leading_only=true` 只转换行首缩进中的 Tab。
+pub fn tabs_to_spaces(ed: &mut Editor, width: usize, leading_only: bool) -> Result<bool, DocError> {
+    let width = width.max(1);
+    let spaces: String = " ".repeat(width);
+    map_whole(ed, |text| {
+        let mut out = String::with_capacity(text.len());
+        for (i, line) in text.split('\n').enumerate() {
+            if i > 0 {
+                out.push('\n');
+            }
+            let cr = line.ends_with('\r');
+            let line = line.strip_suffix('\r').unwrap_or(line);
+            if leading_only {
+                let indent_len = line.len() - line.trim_start_matches([' ', '\t']).len();
+                let (indent, rest) = line.split_at(indent_len);
+                out.push_str(&indent.replace('\t', &spaces));
+                out.push_str(rest);
+            } else {
+                out.push_str(&line.replace('\t', &spaces));
+            }
+            if cr {
+                out.push('\r');
+            }
+        }
+        out
+    })
+}
+
+/// 行首若干空格 → Tab（all=false 仅行首；all=true 把行内连续空格按列宽折叠）。
+pub fn spaces_to_tabs(ed: &mut Editor, width: usize, all: bool) -> Result<bool, DocError> {
+    let width = width.max(1);
+    map_whole(ed, |text| {
+        text.split('\n')
+            .map(|line| {
+                let cr = line.ends_with('\r');
+                let line = line.strip_suffix('\r').unwrap_or(line);
+                let converted = if all {
+                    let mut out = String::new();
+                    let mut run = 0usize;
+                    for c in line.chars() {
+                        if c == ' ' {
+                            run += 1;
+                        } else {
+                            out.push_str(&" ".repeat(run % width));
+                            out.push_str(&"\t".repeat(run / width));
+                            run = 0;
+                            out.push(c);
+                        }
+                    }
+                    out.push_str(&" ".repeat(run % width));
+                    out.push_str(&"\t".repeat(run / width));
+                    out
+                } else {
+                    let indent_len = line.len() - line.trim_start_matches(' ').len();
+                    let (indent, rest) = line.split_at(indent_len);
+                    format!(
+                        "{}{}",
+                        "\t".repeat(indent_len / width),
+                        " ".repeat(indent_len % width)
+                    ) + rest
+                };
+                if cr {
+                    converted + "\r"
+                } else {
+                    converted
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    })
+}
+
+pub fn remove_leading_tabs(ed: &mut Editor) -> Result<bool, DocError> {
+    map_whole(ed, |text| {
+        text.split('\n')
+            .map(|l| l.trim_start_matches('\t'))
+            .collect::<Vec<_>>()
+            .join("\n")
+    })
+}
+
+fn map_words(s: &str, sentence: bool) -> String {
+    if sentence {
+        let mut out = String::with_capacity(s.len());
+        let mut first = true;
+        for c in s.chars() {
+            if c.is_alphabetic() && first {
+                out.extend(c.to_uppercase());
+                first = false;
+            } else if c.is_alphabetic() {
+                out.extend(c.to_lowercase());
+            } else {
+                out.push(c);
+                if matches!(c, '.' | '!' | '?' | '\n') {
+                    first = true;
+                }
+            }
+        }
+        out
+    } else {
+        let mut out = String::with_capacity(s.len());
+        let mut new_word = true;
+        for c in s.chars() {
+            if c.is_alphabetic() {
+                if new_word {
+                    out.extend(c.to_uppercase());
+                    new_word = false;
+                } else {
+                    out.extend(c.to_lowercase());
+                }
+            } else {
+                out.push(c);
+                new_word = !c.is_alphanumeric();
+            }
+        }
+        out
+    }
+}
+
+pub fn proper_case(ed: &mut Editor) -> Result<bool, DocError> {
+    transform(ed, true, |s| map_words(s, false))
+}
+
+pub fn sentence_case(ed: &mut Editor) -> Result<bool, DocError> {
+    transform(ed, true, |s| map_words(s, true))
+}
+
+/// UTC 日期时间「YYYY-MM-DD HH:MM:SS」；short = 「YYYY-MM-DD」。
+pub fn now_string(short: bool) -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let days = (secs / 86400) as i64;
+    let rem = secs % 86400;
+    let (h, mi, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    // Howard Hinnant civil_from_days
+    let z = days + 719468;
+    let era = if z >= 0 { z } else { z - 146096 } / 146097;
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = if m <= 2 { y + 1 } else { y };
+    if short {
+        format!("{year:04}-{m:02}-{d:02}")
+    } else {
+        format!("{year:04}-{m:02}-{d:02} {h:02}:{mi:02}:{s:02}")
+    }
+}
+
+#[cfg(test)]
+mod tests_p17 {
+    use super::*;
+
+    #[test]
+    fn comment_toggle_and_uncomment() {
+        let mut ed = Editor::from_str("fn a() {\n    x();\n}\n");
+        assert!(toggle_line_comment(&mut ed, "//", false).unwrap());
+        assert_eq!(ed.document().text(), "// fn a() {\n    // x();\n// }\n");
+        assert!(toggle_line_comment(&mut ed, "//", false).unwrap());
+        assert_eq!(ed.document().text(), "fn a() {\n    x();\n}\n");
+        let mut ed2 = Editor::from_str("    # a\n  b\n\n");
+        assert!(toggle_line_comment(&mut ed2, "#", true).unwrap());
+        assert_eq!(ed2.document().text(), "    a\n  b\n\n");
+    }
+
+    #[test]
+    fn tabs_and_spaces_roundtrip() {
+        let mut ed = Editor::from_str("\tx\t\ty\n    z\n");
+        assert!(tabs_to_spaces(&mut ed, 4, true).unwrap());
+        assert_eq!(ed.document().text(), "    x\t\ty\n    z\n");
+        let mut ed = Editor::from_str("    x\n        y\n");
+        assert!(spaces_to_tabs(&mut ed, 4, false).unwrap());
+        assert_eq!(ed.document().text(), "\tx\n\t\ty\n");
+        let mut ed = Editor::from_str("\ta\n\tb\n");
+        assert!(remove_leading_tabs(&mut ed).unwrap());
+        assert_eq!(ed.document().text(), "a\nb\n");
+    }
+
+    #[test]
+    fn case_and_datetime_helpers() {
+        assert_eq!(
+            map_words("hello WORLD. foo bar", false),
+            "Hello World. Foo Bar"
+        );
+        assert_eq!(map_words("hELLO wORLD. fOO", true), "Hello world. Foo");
+        let d = now_string(true);
+        assert_eq!(d.len(), 10);
+        assert_eq!(&d[4..5], "-");
+        assert_eq!(now_string(false).len(), 19);
+    }
+}

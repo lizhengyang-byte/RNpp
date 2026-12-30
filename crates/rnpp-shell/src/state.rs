@@ -20,6 +20,10 @@ pub struct Tab {
     pub zoom_percent: i32,
     /// 真实文档编辑内核（piece table + 撤销栈 + 编码/EOL）。
     pub editor: Editor,
+    /// 固定标签（关闭其他时保留）。
+    pub pinned: bool,
+    /// 只读模式。
+    pub read_only: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,6 +79,15 @@ pub struct ShellState {
     /// 视图开关。
     pub show_eol: bool,
     pub show_all_chars: bool,
+    pub always_on_top: bool,
+    pub distraction_free: bool,
+    pub indent_guide: bool,
+    pub show_wrap_symbol: bool,
+    pub sync_scroll_v: bool,
+    pub sync_scroll_h: bool,
+    pub tab_color: u8,
+    /// 书签所在行（0 基）。
+    pub bookmarks: std::collections::BTreeSet<usize>,
 }
 
 impl Default for ShellState {
@@ -98,6 +111,14 @@ impl Default for ShellState {
             last_find_regex: false,
             show_eol: false,
             show_all_chars: false,
+            always_on_top: false,
+            distraction_free: false,
+            indent_guide: false,
+            show_wrap_symbol: false,
+            sync_scroll_v: false,
+            sync_scroll_h: false,
+            tab_color: 0,
+            bookmarks: std::collections::BTreeSet::new(),
         }
     }
 }
@@ -132,6 +153,8 @@ impl ShellState {
             selection_len: 0,
             zoom_percent: 100,
             editor: Editor::new(Document::new()),
+            pinned: false,
+            read_only: false,
         });
         self.active = self.tabs.len() - 1;
         self.tabs.last_mut().unwrap()
@@ -168,6 +191,8 @@ impl ShellState {
             selection_len: 0,
             zoom_percent: 100,
             editor: Editor::new(doc),
+            pinned: false,
+            read_only: false,
         });
         self.active = self.tabs.len() - 1;
         self.active
@@ -290,6 +315,9 @@ impl ShellState {
         let Some(tab) = self.tabs.get_mut(idx) else {
             return Dispatch::Handled("No document");
         };
+        if tab.read_only {
+            return Dispatch::Handled("Document is read-only");
+        }
         match f(&mut tab.editor) {
             Ok(_) => {
                 self.sync_tab(idx);
@@ -313,6 +341,69 @@ impl ShellState {
             t.eol = eol.name().to_owned();
             t.dirty = true;
         }
+    }
+
+    fn caret_line(&self) -> usize {
+        match self.active_tab() {
+            Some(t) => t
+                .editor
+                .document()
+                .line_of(t.editor.caret())
+                .saturating_sub(1),
+            None => 0,
+        }
+    }
+
+    fn toggle_bookmark(&mut self) -> Dispatch {
+        if self.active_tab().is_none() {
+            return Dispatch::Handled("No document");
+        }
+        let line = self.caret_line();
+        if !self.bookmarks.remove(&line) {
+            self.bookmarks.insert(line);
+        }
+        Dispatch::Handled(if self.bookmarks.contains(&line) {
+            "Bookmark set"
+        } else {
+            "Bookmark cleared"
+        })
+    }
+
+    fn jump_bookmark(&mut self, next: bool) -> Dispatch {
+        if self.active_tab().is_none() || self.bookmarks.is_empty() {
+            return Dispatch::Handled("No bookmarks");
+        }
+        let cur = self.caret_line();
+        let target = if next {
+            self.bookmarks
+                .iter()
+                .find(|&&l| l > cur)
+                .or_else(|| self.bookmarks.iter().next())
+                .copied()
+        } else {
+            self.bookmarks
+                .iter()
+                .rev()
+                .find(|&&l| l < cur)
+                .or_else(|| self.bookmarks.iter().next_back())
+                .copied()
+        };
+        let Some(line) = target else {
+            return Dispatch::Handled("No bookmarks");
+        };
+        let idx = self.active;
+        if let Some(t) = self.tabs.get_mut(idx) {
+            if let Some((start, _)) = t.editor.document().line_range(line + 1) {
+                t.editor.set_caret(start);
+            }
+        }
+        self.sync_tab(idx);
+        Dispatch::Handled("Jumped to bookmark")
+    }
+
+    fn set_ansi(&mut self, cp: u16) -> Dispatch {
+        self.set_encoding(Encoding::Ansi(cp));
+        Dispatch::Handled("Encoding converted")
     }
 
     /// 命令分发入口（菜单、工具栏、快捷键、插件命令最终都走这里）。
@@ -698,6 +789,345 @@ impl ShellState {
                 } else {
                     Dispatch::Handled("Not found")
                 }
+            }
+
+            idm::IDM_EDIT_BLOCK_COMMENT_SET
+            | idm::IDM_EDIT_BLOCK_COMMENT
+            | idm::IDM_EDIT_STREAM_COMMENT => {
+                let marker = self
+                    .active_tab()
+                    .and_then(|t| npp_lexers::language(&t.language))
+                    .and_then(|l| l.line_comment.first().copied())
+                    .unwrap_or("//")
+                    .to_owned();
+                self.with_active_edit(move |e| edit_ops::toggle_line_comment(e, &marker, false))
+            }
+            idm::IDM_EDIT_BLOCK_UNCOMMENT | idm::IDM_EDIT_STREAM_UNCOMMENT => {
+                let marker = self
+                    .active_tab()
+                    .and_then(|t| npp_lexers::language(&t.language))
+                    .and_then(|l| l.line_comment.first().copied())
+                    .unwrap_or("//")
+                    .to_owned();
+                self.with_active_edit(move |e| edit_ops::toggle_line_comment(e, &marker, true))
+            }
+            idm::IDM_EDIT_TAB2SW => {
+                let width = 4;
+                self.with_active_edit(move |e| edit_ops::tabs_to_spaces(e, width, false))
+            }
+            idm::IDM_EDIT_SW2TAB_LEADING => {
+                self.with_active_edit(|e| edit_ops::spaces_to_tabs(e, 4, false))
+            }
+            idm::IDM_EDIT_SW2TAB_ALL => {
+                self.with_active_edit(|e| edit_ops::spaces_to_tabs(e, 4, true))
+            }
+            idm::IDM_EDIT_RMV_TAB => self.with_active_edit(edit_ops::remove_leading_tabs),
+            idm::IDM_EDIT_INS_TAB => self.with_active_edit(|e| e.insert_text("\t").map(|_| true)),
+            idm::IDM_EDIT_PROPERCASE_FORCE | idm::IDM_EDIT_PROPERCASE_BLEND => {
+                self.with_active_edit(edit_ops::proper_case)
+            }
+            idm::IDM_EDIT_SENTENCECASE_FORCE | idm::IDM_EDIT_SENTENCECASE_BLEND => {
+                self.with_active_edit(edit_ops::sentence_case)
+            }
+            idm::IDM_EDIT_INSERT_DATETIME_SHORT => {
+                let text = edit_ops::now_string(true);
+                self.with_active_edit(move |e| e.insert_text(&text).map(|_| true))
+            }
+            idm::IDM_EDIT_INSERT_DATETIME_LONG => {
+                let text = edit_ops::now_string(false);
+                self.with_active_edit(move |e| e.insert_text(&text).map(|_| true))
+            }
+            idm::IDM_EDIT_TOGGLEREADONLY => {
+                if let Some(t) = self.active_tab_mut() {
+                    t.read_only = !t.read_only;
+                }
+                Dispatch::Handled("Toggled read-only")
+            }
+            idm::IDM_EDIT_FULLPATHTOCLIP | idm::IDM_EDIT_COPY_ALL_PATHS => {
+                let paths: Vec<String> = self.tabs.iter().filter_map(|t| t.path.clone()).collect();
+                if !paths.is_empty() {
+                    self.clipboard = paths.join(if cmd == idm::IDM_EDIT_COPY_ALL_PATHS {
+                        "\r\n"
+                    } else {
+                        ""
+                    });
+                }
+                Dispatch::Handled("Path copied")
+            }
+            idm::IDM_EDIT_FILENAMETOCLIP | idm::IDM_EDIT_COPY_ALL_NAMES => {
+                let names: Vec<String> = self
+                    .tabs
+                    .iter()
+                    .filter_map(|t| {
+                        t.path
+                            .as_ref()
+                            .map(|p| p.rsplit(['/', '\\']).next().unwrap_or(p).to_owned())
+                    })
+                    .collect();
+                if !names.is_empty() {
+                    self.clipboard = names.join(if cmd == idm::IDM_EDIT_COPY_ALL_NAMES {
+                        "\r\n"
+                    } else {
+                        ""
+                    });
+                }
+                Dispatch::Handled("Name copied")
+            }
+            idm::IDM_EDIT_CURRENTDIRTOCLIP => {
+                if let Some(dir) = self
+                    .active_tab()
+                    .and_then(|t| t.path.as_ref())
+                    .and_then(|p| std::path::Path::new(p).parent())
+                    .map(|d| d.display().to_string())
+                {
+                    self.clipboard = dir;
+                }
+                Dispatch::Handled("Directory copied")
+            }
+            idm::IDM_FILE_RELOAD => {
+                let idx = self.active;
+                if let Some(t) = self.tabs.get_mut(idx) {
+                    if let Some(path) = t.path.clone() {
+                        if let Ok(doc) = Document::open(std::path::Path::new(&path)) {
+                            t.encoding = doc.encoding().label();
+                            t.eol = doc.eol().name().to_owned();
+                            t.editor = Editor::new(doc);
+                            t.dirty = false;
+                        }
+                    }
+                }
+                Dispatch::Handled("Reloaded")
+            }
+            idm::IDM_FILE_CLOSEALL_UNCHANGED => {
+                self.tabs.retain(|t| t.dirty || t.pinned);
+                if self.tabs.is_empty() {
+                    self.active = 0;
+                } else if self.active >= self.tabs.len() {
+                    self.active = self.tabs.len() - 1;
+                }
+                Dispatch::Handled("Closed unchanged")
+            }
+            idm::IDM_FILE_CLOSEALL_TOLEFT => {
+                if self.active > 0 {
+                    if self.tabs[..self.active]
+                        .iter()
+                        .any(|t| t.dirty && !t.pinned)
+                    {
+                        Dispatch::NeedsDialog("confirm-close-left")
+                    } else {
+                        self.tabs.drain(..self.active);
+                        self.active = 0;
+                        Dispatch::Handled("Closed to left")
+                    }
+                } else {
+                    Dispatch::Handled("No tabs to left")
+                }
+            }
+            idm::IDM_FILE_CLOSEALL_TORIGHT => {
+                if self.active + 1 < self.tabs.len() {
+                    if self.tabs[self.active + 1..]
+                        .iter()
+                        .any(|t| t.dirty && !t.pinned)
+                    {
+                        Dispatch::NeedsDialog("confirm-close-right")
+                    } else {
+                        self.tabs.truncate(self.active + 1);
+                        Dispatch::Handled("Closed to right")
+                    }
+                } else {
+                    Dispatch::Handled("No tabs to right")
+                }
+            }
+            idm::IDM_VIEW_DOC_MAP
+            | idm::IDM_VIEW_FILEBROWSER
+            | idm::IDM_VIEW_PROJECT_PANEL_1
+            | idm::IDM_VIEW_PROJECT_PANEL_2
+            | idm::IDM_VIEW_PROJECT_PANEL_3 => {
+                let title = match cmd {
+                    idm::IDM_VIEW_DOC_MAP => "Document Map",
+                    idm::IDM_VIEW_FILEBROWSER => "Folder as Workspace",
+                    idm::IDM_VIEW_PROJECT_PANEL_1 => "Project Panel 1",
+                    idm::IDM_VIEW_PROJECT_PANEL_2 => "Project Panel 2",
+                    _ => "Project Panel 3",
+                };
+                self.toggle_dock(title);
+                Dispatch::Handled("Toggled dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_DOCLIST => {
+                self.dock_visible = true;
+                self.dock_title = "Document Map";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_FILEBROWSER => {
+                self.dock_visible = true;
+                self.dock_title = "Folder as Workspace";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_FUNC_LIST => {
+                self.dock_visible = true;
+                self.dock_title = "Function List";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_PROJECT_PANEL_1 => {
+                self.dock_visible = true;
+                self.dock_title = "Project Panel 1";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_PROJECT_PANEL_2 => {
+                self.dock_visible = true;
+                self.dock_title = "Project Panel 2";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_SWITCHTO_PROJECT_PANEL_3 => {
+                self.dock_visible = true;
+                self.dock_title = "Project Panel 3";
+                Dispatch::Handled("Dock")
+            }
+            idm::IDM_VIEW_ALWAYSONTOP => {
+                self.always_on_top = !self.always_on_top;
+                Dispatch::Handled("Toggled always on top")
+            }
+            idm::IDM_VIEW_DISTRACTIONFREE => {
+                self.distraction_free = !self.distraction_free;
+                Dispatch::Handled("Toggled distraction free")
+            }
+            idm::IDM_VIEW_INDENT_GUIDE => {
+                self.indent_guide = !self.indent_guide;
+                Dispatch::Handled("Toggled indent guide")
+            }
+            idm::IDM_VIEW_HIDELINES => {
+                self.show_wrap_symbol = !self.show_wrap_symbol;
+                Dispatch::Handled("Toggled hide lines")
+            }
+            idm::IDM_VIEW_WRAP_SYMBOL => {
+                self.show_wrap_symbol = !self.show_wrap_symbol;
+                Dispatch::Handled("Toggled wrap symbol")
+            }
+            idm::IDM_VIEW_SYNSCROLLV => {
+                self.sync_scroll_v = !self.sync_scroll_v;
+                Dispatch::Handled("Toggled sync scroll V")
+            }
+            idm::IDM_VIEW_SYNSCROLLH => {
+                self.sync_scroll_h = !self.sync_scroll_h;
+                Dispatch::Handled("Toggled sync scroll H")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_1 => {
+                self.tab_color = 1;
+                Dispatch::Handled("Tab colour 1")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_2 => {
+                self.tab_color = 2;
+                Dispatch::Handled("Tab colour 2")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_3 => {
+                self.tab_color = 3;
+                Dispatch::Handled("Tab colour 3")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_4 => {
+                self.tab_color = 4;
+                Dispatch::Handled("Tab colour 4")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_5 => {
+                self.tab_color = 5;
+                Dispatch::Handled("Tab colour 5")
+            }
+            idm::IDM_VIEW_TAB_COLOUR_NONE => {
+                self.tab_color = 0;
+                Dispatch::Handled("Tab colour none")
+            }
+            idm::IDM_VIEW_FOLD_1
+            | idm::IDM_VIEW_FOLD_2
+            | idm::IDM_VIEW_FOLD_3
+            | idm::IDM_VIEW_FOLD_4
+            | idm::IDM_VIEW_FOLD_5
+            | idm::IDM_VIEW_FOLD_6
+            | idm::IDM_VIEW_FOLD_7
+            | idm::IDM_VIEW_FOLD_8 => {
+                self.fold_all = true;
+                Dispatch::Handled("Folded")
+            }
+            idm::IDM_VIEW_UNFOLD_1
+            | idm::IDM_VIEW_UNFOLD_2
+            | idm::IDM_VIEW_UNFOLD_3
+            | idm::IDM_VIEW_UNFOLD_4
+            | idm::IDM_VIEW_UNFOLD_5
+            | idm::IDM_VIEW_UNFOLD_6
+            | idm::IDM_VIEW_UNFOLD_7
+            | idm::IDM_VIEW_UNFOLD_8 => {
+                self.fold_all = false;
+                Dispatch::Handled("Unfolded")
+            }
+            idm::IDM_VIEW_SUMMARY => {
+                let (chars, lines, words) = match self.active_tab() {
+                    Some(t) => {
+                        let txt = t.editor.document().text();
+                        (
+                            txt.chars().count(),
+                            txt.lines().count(),
+                            txt.split_whitespace().count(),
+                        )
+                    }
+                    None => (0, 0, 0),
+                };
+                self.status = format!("chars={chars} words={words} lines={lines}");
+                Dispatch::Handled("Summary")
+            }
+            idm::IDM_SEARCH_TOGGLE_BOOKMARK => self.toggle_bookmark(),
+            idm::IDM_SEARCH_NEXT_BOOKMARK => self.jump_bookmark(true),
+            idm::IDM_SEARCH_PREV_BOOKMARK => self.jump_bookmark(false),
+            idm::IDM_SEARCH_CLEAR_BOOKMARKS => {
+                self.bookmarks.clear();
+                Dispatch::Handled("Bookmarks cleared")
+            }
+            idm::IDM_FORMAT_WIN_1250 => self.set_ansi(1250),
+            idm::IDM_FORMAT_WIN_1251 => self.set_ansi(1251),
+            idm::IDM_FORMAT_WIN_1252 => self.set_ansi(1252),
+            idm::IDM_FORMAT_WIN_1253 => self.set_ansi(1253),
+            idm::IDM_FORMAT_WIN_1254 => self.set_ansi(1254),
+            idm::IDM_FORMAT_WIN_1255 => self.set_ansi(1255),
+            idm::IDM_FORMAT_WIN_1256 => self.set_ansi(1256),
+            idm::IDM_FORMAT_WIN_1257 => self.set_ansi(1257),
+            idm::IDM_FORMAT_WIN_1258 => self.set_ansi(1258),
+            idm::IDM_FORMAT_ISO_8859_1 => self.set_ansi(28591),
+            idm::IDM_FORMAT_ISO_8859_2 => self.set_ansi(28592),
+            idm::IDM_FORMAT_ISO_8859_3 => self.set_ansi(28593),
+            idm::IDM_FORMAT_ISO_8859_4 => self.set_ansi(28594),
+            idm::IDM_FORMAT_ISO_8859_5 => self.set_ansi(28595),
+            idm::IDM_FORMAT_ISO_8859_6 => self.set_ansi(28596),
+            idm::IDM_FORMAT_ISO_8859_7 => self.set_ansi(28597),
+            idm::IDM_FORMAT_ISO_8859_8 => self.set_ansi(28598),
+            idm::IDM_FORMAT_ISO_8859_9 => self.set_ansi(28599),
+            idm::IDM_FORMAT_ISO_8859_13 => self.set_ansi(28603),
+            idm::IDM_FORMAT_ISO_8859_14 => self.set_ansi(28604),
+            idm::IDM_FORMAT_ISO_8859_15 => self.set_ansi(28605),
+            idm::IDM_FORMAT_DOS_437 => self.set_ansi(437),
+            idm::IDM_FORMAT_DOS_720 => self.set_ansi(720),
+            idm::IDM_FORMAT_DOS_737 => self.set_ansi(737),
+            idm::IDM_FORMAT_DOS_775 => self.set_ansi(775),
+            idm::IDM_FORMAT_DOS_850 => self.set_ansi(850),
+            idm::IDM_FORMAT_DOS_852 => self.set_ansi(852),
+            idm::IDM_FORMAT_DOS_855 => self.set_ansi(855),
+            idm::IDM_FORMAT_DOS_857 => self.set_ansi(857),
+            idm::IDM_FORMAT_DOS_858 => self.set_ansi(858),
+            idm::IDM_FORMAT_DOS_860 => self.set_ansi(860),
+            idm::IDM_FORMAT_DOS_861 => self.set_ansi(861),
+            idm::IDM_FORMAT_DOS_862 => self.set_ansi(862),
+            idm::IDM_FORMAT_DOS_863 => self.set_ansi(863),
+            idm::IDM_FORMAT_DOS_865 => self.set_ansi(865),
+            idm::IDM_FORMAT_DOS_866 => self.set_ansi(866),
+            idm::IDM_FORMAT_DOS_869 => self.set_ansi(869),
+            idm::IDM_FORMAT_GB2312 => self.set_ansi(936),
+            idm::IDM_FORMAT_BIG5 => self.set_ansi(950),
+            idm::IDM_FORMAT_SHIFT_JIS => self.set_ansi(932),
+            idm::IDM_FORMAT_EUC_KR | idm::IDM_FORMAT_KOREAN_WIN => self.set_ansi(949),
+            idm::IDM_FORMAT_KOI8R_CYRILLIC => self.set_ansi(20866),
+            idm::IDM_FORMAT_KOI8U_CYRILLIC => self.set_ansi(21866),
+            idm::IDM_FORMAT_TIS_620 => self.set_ansi(874),
+            idm::IDM_FORMAT_MAC_CYRILLIC => self.set_ansi(10007),
+            idm::IDM_FORMAT_ANSI => self.set_ansi(936),
+            idm::IDM_FORMAT_AS_UTF_8 | idm::IDM_FORMAT_CONV2_AS_UTF_8 => {
+                self.set_encoding(Encoding::Utf8);
+                Dispatch::Handled("Converted to UTF-8")
             }
             _ => {
                 if idm::ALL_IDM.iter().any(|(v, _, _)| *v == cmd) {

@@ -150,5 +150,5 @@ fn command_coverage_report() {
         }
     }
     eprintln!("IDM covered (Handled/NeedsDialog): {handled}/531");
-    assert!(handled >= 80, "coverage too low: {handled}");
+    assert!(handled >= 200, "coverage too low: {handled}");
 }

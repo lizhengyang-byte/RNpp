@@ -185,6 +185,7 @@ version = "0.1.0"
 dependencies = [
  "npp-doc",
  "npp-edit",
+ "npp-lexers",
  "npp-search",
  "npp-ui",
 ]
