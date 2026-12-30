@@ -17,19 +17,17 @@
   !endif
 !endif
 !if "${ARCH}" == "x86"
-  !define INSTDIR_DEFAULT "$PROGRAMFILES32\RNpp"
   !define ARCHTAG "x86"
 !else if "${ARCH}" == "arm64"
-  !define INSTDIR_DEFAULT "$PROGRAMFILES64\RNpp"
   !define ARCHTAG "arm64"
 !else
-  !define INSTDIR_DEFAULT "$PROGRAMFILES64\RNpp"
   !define ARCHTAG "x64"
 !endif
+!define INSTDIR_DEFAULT "$LOCALAPPDATA\Programs\RNpp-${ARCHTAG}"
 Name "RNpp ${VERSION} (${ARCHTAG})"
 OutFile "RNpp-${VERSION}-${ARCHTAG}-setup.exe"
 InstallDir "${INSTDIR_DEFAULT}"
-RequestExecutionLevel admin
+RequestExecutionLevel user
 Page directory
 Page instfiles
 UninstPage uninstConfirm
@@ -40,10 +38,10 @@ Section "RNpp (required)" SecMain
   File "..\..\LICENSE"
   File "..\..\NOTICE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp" "DisplayName" "RNpp (${ARCHTAG})"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp" "UninstallString" '"$INSTDIR\uninstall.exe"'
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp-${ARCHTAG}" "DisplayName" "RNpp (${ARCHTAG})"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp-${ARCHTAG}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp-${ARCHTAG}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp-${ARCHTAG}" "InstallLocation" "$INSTDIR"
 SectionEnd
 Section "Uninstall"
   Delete "$INSTDIR\rnpp-gui.exe"
@@ -51,5 +49,5 @@ Section "Uninstall"
   Delete "$INSTDIR\NOTICE"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
-  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RNpp-${ARCHTAG}"
 SectionEnd
