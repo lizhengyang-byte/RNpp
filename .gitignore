@@ -1,0 +1,7 @@
+/upstream/
+/target/
+**/*.rs.bk
+*.bak
+*.orig
+.DS_Store
+Thumbs.db

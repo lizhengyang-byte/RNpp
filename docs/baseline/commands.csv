@@ -1,0 +1,532 @@
+﻿id,id_hex,macro,aliases,english,has_english_label,kind
+22,0x0016,IDM_FILEMENU_EXISTCMDPOSITION,,,N,constant_or_internal
+1001,0x03E9,IDM_FILE_PRINTNOW,,Print No&w,Y,command
+10001,0x2711,IDM_VIEW_GOTO_ANOTHER_VIEW,,&Move to Other View,Y,command
+10002,0x2712,IDM_VIEW_CLONE_TO_ANOTHER_VIEW,,&Clone to Other View,Y,command
+10003,0x2713,IDM_VIEW_GOTO_NEW_INSTANCE,,Mo&ve to New Instance,Y,command
+10004,0x2714,IDM_VIEW_LOAD_IN_NEW_INSTANCE,,&Open in New Instance,Y,command
+10005,0x2715,IDM_VIEW_GOTO_START,,Move to Start,Y,command
+10006,0x2716,IDM_VIEW_GOTO_END,,Move to End,Y,command
+11001,0x2AF9,IDM_WINDOW_WINDOWS,,&Windows...,Y,command
+11002,0x2AFA,IDM_WINDOW_SORT_FN_ASC,,Sort by Name A to Z,Y,command
+11003,0x2AFB,IDM_WINDOW_SORT_FN_DSC,,Sort by Name Z to A,Y,command
+11004,0x2AFC,IDM_WINDOW_SORT_FP_ASC,,Sort by Path A to Z,Y,command
+11005,0x2AFD,IDM_WINDOW_SORT_FP_DSC,,Sort by Path Z to A,Y,command
+11006,0x2AFE,IDM_WINDOW_SORT_FT_ASC,,Sort by Type A to Z,Y,command
+11007,0x2AFF,IDM_WINDOW_SORT_FT_DSC,,Sort by Type Z to A,Y,command
+11008,0x2B00,IDM_WINDOW_SORT_FS_ASC,,Sort by Content Length Ascending,Y,command
+11009,0x2B01,IDM_WINDOW_SORT_FS_DSC,,Sort by Content Length Descending,Y,command
+11010,0x2B02,IDM_WINDOW_SORT_FD_ASC,,Modified Time Ascending,Y,command
+11011,0x2B03,IDM_WINDOW_SORT_FD_DSC,,Modified Time Descending,Y,command
+11020,0x2B0C,IDM_WINDOW_MRU_FIRST,,,N,constant_or_internal
+11059,0x2B33,IDM_WINDOW_MRU_LIMIT,,,N,constant_or_internal
+11060,0x2B34,IDM_WINDOW_COPY_NAME,,,N,constant_or_internal
+11061,0x2B35,IDM_WINDOW_COPY_PATH,,,N,constant_or_internal
+14001,0x36B1,IDM_DROPLIST_LIST,,,N,constant_or_internal
+14020,0x36C4,IDM_DROPLIST_MRU_FIRST,,,N,constant_or_internal
+41000,0xA028,IDM_FILE,,,N,constant_or_internal
+41001,0xA029,IDM_FILE_NEW,,&New,Y,command
+41002,0xA02A,IDM_FILE_OPEN,,&Open...,Y,command
+41003,0xA02B,IDM_FILE_CLOSE,,&Close,Y,command
+41004,0xA02C,IDM_FILE_CLOSEALL,,Clos&e All,Y,command
+41005,0xA02D,IDM_FILE_CLOSEALL_BUT_CURRENT,,Close All BUT Current Document,Y,command
+41006,0xA02E,IDM_FILE_SAVE,,&Save,Y,command
+41007,0xA02F,IDM_FILE_SAVEALL,,Sav&e All,Y,command
+41008,0xA030,IDM_FILE_SAVEAS,,Save &As...,Y,command
+41009,0xA031,IDM_FILE_CLOSEALL_TOLEFT,,Close All to the Left,Y,command
+41010,0xA032,IDM_FILE_PRINT,,&Print...,Y,command
+41011,0xA033,IDM_FILE_EXIT,,E&xit,Y,command
+41012,0xA034,IDM_FILE_LOADSESSION,,Load Sess&ion...,Y,command
+41013,0xA035,IDM_FILE_SAVESESSION,,Save Sess&ion...,Y,command
+41014,0xA036,IDM_FILE_RELOAD,,Re&load from Disk,Y,command
+41015,0xA037,IDM_FILE_SAVECOPYAS,,Save a Cop&y As...,Y,command
+41016,0xA038,IDM_FILE_DELETE,,Move to Recycle &Bin,Y,command
+41017,0xA039,IDM_FILE_RENAME,,&Rename...,Y,command
+41018,0xA03A,IDM_FILE_CLOSEALL_TORIGHT,,Close All to the Right,Y,command
+41019,0xA03B,IDM_FILE_OPEN_FOLDER,,Open containing folder in Explorer,Y,command
+41020,0xA03C,IDM_FILE_OPEN_CMD,,Open containing folder in Command Prompt,Y,command
+41021,0xA03D,IDM_FILE_RESTORELASTCLOSEDFILE,,Restore Recent Closed File,Y,command
+41022,0xA03E,IDM_FILE_OPENFOLDERASWORKSPACE,,Open Folder as &Workspace...,Y,command
+41023,0xA03F,IDM_FILE_OPEN_DEFAULT_VIEWER,,Open in &Default Viewer,Y,command
+41024,0xA040,IDM_FILE_CLOSEALL_UNCHANGED,,Close All Unchanged,Y,command
+41025,0xA041,IDM_FILE_CONTAININGFOLDERASWORKSPACE,,Open Containing Folder as Workspace,Y,command
+41026,0xA042,IDM_FILE_CLOSEALL_BUT_PINNED,,Close All BUT Pinned Documents,Y,command
+41027,0xA043,IDM_FILEMENU_LASTONE,IDM_FILE_OPEN_POWERSHELL,Open containing folder in PowerShell,Y,command
+41027,0xA043,IDM_FILE_OPEN_POWERSHELL,IDM_FILEMENU_LASTONE,Open containing folder in PowerShell,Y,command
+42000,0xA410,IDM_EDIT,,,N,constant_or_internal
+42001,0xA411,IDM_EDIT_CUT,,Cu&t,Y,command
+42002,0xA412,IDM_EDIT_COPY,,&Copy,Y,command
+42003,0xA413,IDM_EDIT_UNDO,,&Undo,Y,command
+42004,0xA414,IDM_EDIT_REDO,,&Redo,Y,command
+42005,0xA415,IDM_EDIT_PASTE,,&Paste,Y,command
+42006,0xA416,IDM_EDIT_DELETE,,&Delete,Y,command
+42007,0xA417,IDM_EDIT_SELECTALL,,&Select All,Y,command
+42008,0xA418,IDM_EDIT_INS_TAB,,Increase Line Indent,Y,command
+42009,0xA419,IDM_EDIT_RMV_TAB,,Decrease Line Indent,Y,command
+42010,0xA41A,IDM_EDIT_DUP_LINE,,Duplicate Current Line,Y,command
+42011,0xA41B,IDM_EDIT_TRANSPOSE_LINE,,,N,constant_or_internal
+42012,0xA41C,IDM_EDIT_SPLIT_LINES,,Split Lines,Y,command
+42013,0xA41D,IDM_EDIT_JOIN_LINES,,Join Lines,Y,command
+42014,0xA41E,IDM_EDIT_LINE_UP,,Move Up Current Line,Y,command
+42015,0xA41F,IDM_EDIT_LINE_DOWN,,Move Down Current Line,Y,command
+42016,0xA420,IDM_EDIT_UPPERCASE,,&UPPERCASE,Y,command
+42017,0xA421,IDM_EDIT_LOWERCASE,,&lowercase,Y,command
+42018,0xA422,IDM_MACRO_STARTRECORDINGMACRO,,Start Re&cording,Y,command
+42019,0xA423,IDM_MACRO_STOPRECORDINGMACRO,,S&top Recording,Y,command
+42020,0xA424,IDM_EDIT_BEGINENDSELECT,,Begin/End &Select,Y,command
+42021,0xA425,IDM_MACRO_PLAYBACKRECORDEDMACRO,,&Playback,Y,command
+42022,0xA426,IDM_EDIT_BLOCK_COMMENT,,Toggle Single Line Comment,Y,command
+42023,0xA427,IDM_EDIT_STREAM_COMMENT,,Block Comment,Y,command
+42024,0xA428,IDM_EDIT_TRIMTRAILING,,Trim Trailing Space,Y,command
+42025,0xA429,IDM_MACRO_SAVECURRENTMACRO,,&Save Currently Recorded Macro...,Y,command
+42026,0xA42A,IDM_EDIT_RTL,,T&ext Direction RTL,Y,command
+42027,0xA42B,IDM_EDIT_LTR,,Te&xt Direction LTR,Y,command
+42028,0xA42C,IDM_EDIT_TOGGLEREADONLY,,Read-Only on Current Document,Y,command
+42029,0xA42D,IDM_EDIT_FULLPATHTOCLIP,,Copy Current File Path,Y,command
+42030,0xA42E,IDM_EDIT_FILENAMETOCLIP,,Copy Current Filename,Y,command
+42031,0xA42F,IDM_EDIT_CURRENTDIRTOCLIP,,Copy Current Dir. Path,Y,command
+42032,0xA430,IDM_MACRO_RUNMULTIMACRODLG,,&Run a Macro Multiple Times...,Y,command
+42033,0xA431,IDM_EDIT_TOGGLESYSTEMREADONLY,,Read-Only Attribute in Windows,Y,command
+42034,0xA432,IDM_EDIT_COLUMNMODE,,Colum&n Editor...,Y,command
+42035,0xA433,IDM_EDIT_BLOCK_COMMENT_SET,,Single Line Comment,Y,command
+42036,0xA434,IDM_EDIT_BLOCK_UNCOMMENT,,Single Line Uncomment,Y,command
+42037,0xA435,IDM_EDIT_COLUMNMODETIP,,Column Mode...,Y,command
+42038,0xA436,IDM_EDIT_PASTE_AS_HTML,,Paste HTML Content,Y,command
+42039,0xA437,IDM_EDIT_PASTE_AS_RTF,,Paste RTF Content,Y,command
+42040,0xA438,IDM_OPEN_ALL_RECENT_FILE,,Open All Recent Files,Y,command
+42041,0xA439,IDM_CLEAN_RECENT_FILE_LIST,,Empty Recent Files List,Y,command
+42042,0xA43A,IDM_EDIT_TRIMLINEHEAD,,Trim Leading Space,Y,command
+42043,0xA43B,IDM_EDIT_TRIM_BOTH,,Trim Leading and Trailing Space,Y,command
+42044,0xA43C,IDM_EDIT_EOL2WS,,EOL to Space,Y,command
+42045,0xA43D,IDM_EDIT_TRIMALL,,Trim both and EOL to Space,Y,command
+42046,0xA43E,IDM_EDIT_TAB2SW,,TAB to Space,Y,command
+42047,0xA43F,IDM_EDIT_STREAM_UNCOMMENT,,Block Uncomment,Y,command
+42048,0xA440,IDM_EDIT_COPY_BINARY,,Copy Binary Content,Y,command
+42049,0xA441,IDM_EDIT_CUT_BINARY,,Cut Binary Content,Y,command
+42050,0xA442,IDM_EDIT_PASTE_BINARY,,Paste Binary Content,Y,command
+42051,0xA443,IDM_EDIT_CHAR_PANEL,,Character &Panel,Y,command
+42052,0xA444,IDM_EDIT_CLIPBOARDHISTORY_PANEL,,Clipboard &History,Y,command
+42053,0xA445,IDM_EDIT_SW2TAB_LEADING,,Space to TAB (Leading),Y,command
+42054,0xA446,IDM_EDIT_SW2TAB_ALL,,Space to TAB (All),Y,command
+42055,0xA447,IDM_EDIT_REMOVEEMPTYLINES,,Remove Empty Lines,Y,command
+42056,0xA448,IDM_EDIT_REMOVEEMPTYLINESWITHBLANK,,Remove Empty Lines (Containing Blank characters),Y,command
+42057,0xA449,IDM_EDIT_BLANKLINEABOVECURRENT,,Insert Blank Line Above Current,Y,command
+42058,0xA44A,IDM_EDIT_BLANKLINEBELOWCURRENT,,Insert Blank Line Below Current,Y,command
+42059,0xA44B,IDM_EDIT_SORTLINES_LEXICOGRAPHIC_ASCENDING,,Sort Lines Lexicographically Ascending,Y,command
+42060,0xA44C,IDM_EDIT_SORTLINES_LEXICOGRAPHIC_DESCENDING,,Sort Lines Lexicographically Descending,Y,command
+42061,0xA44D,IDM_EDIT_SORTLINES_INTEGER_ASCENDING,,Sort Lines As Integers Ascending,Y,command
+42062,0xA44E,IDM_EDIT_SORTLINES_INTEGER_DESCENDING,,Sort Lines As Integers Descending,Y,command
+42063,0xA44F,IDM_EDIT_SORTLINES_DECIMALCOMMA_ASCENDING,,Sort Lines As Decimals (Comma) Ascending,Y,command
+42064,0xA450,IDM_EDIT_SORTLINES_DECIMALCOMMA_DESCENDING,,Sort Lines As Decimals (Comma) Descending,Y,command
+42065,0xA451,IDM_EDIT_SORTLINES_DECIMALDOT_ASCENDING,,Sort Lines As Decimals (Dot) Ascending,Y,command
+42066,0xA452,IDM_EDIT_SORTLINES_DECIMALDOT_DESCENDING,,Sort Lines As Decimals (Dot) Descending,Y,command
+42067,0xA453,IDM_EDIT_PROPERCASE_FORCE,,&Proper Case,Y,command
+42068,0xA454,IDM_EDIT_PROPERCASE_BLEND,,Proper Case (blend),Y,command
+42069,0xA455,IDM_EDIT_SENTENCECASE_FORCE,,&Sentence case,Y,command
+42070,0xA456,IDM_EDIT_SENTENCECASE_BLEND,,Sentence case (blend),Y,command
+42071,0xA457,IDM_EDIT_INVERTCASE,,&iNVERT cASE,Y,command
+42072,0xA458,IDM_EDIT_RANDOMCASE,,&ranDOm CasE,Y,command
+42073,0xA459,IDM_EDIT_OPENSELECTEDFILETOEDIT,,Open File,Y,command
+42074,0xA45A,IDM_EDIT_OPENSELECTEDFILEFOLDERINEXPLORER,,Open Containing Folder in Explorer,Y,command
+42075,0xA45B,IDM_EDIT_SEARCHONINTERNET,,Search on Internet,Y,command
+42076,0xA45C,IDM_EDIT_CHANGESEARCHENGINE,,Change Search Engine...,Y,command
+42077,0xA45D,IDM_EDIT_REMOVE_CONSECUTIVE_DUP_LINES,,Remove Consecutive Duplicate Lines,Y,command
+42078,0xA45E,IDM_EDIT_SORTLINES_RANDOMLY,,Randomize Line Order,Y,command
+42079,0xA45F,IDM_EDIT_REMOVE_ANY_DUP_LINES,,Remove Duplicate Lines,Y,command
+42080,0xA460,IDM_EDIT_SORTLINES_LEXICO_CASE_INSENS_ASCENDING,,Sort Lines Lex. Ascending Ignoring Case,Y,command
+42081,0xA461,IDM_EDIT_SORTLINES_LEXICO_CASE_INSENS_DESCENDING,,Sort Lines Lex. Descending Ignoring Case,Y,command
+42082,0xA462,IDM_EDIT_COPY_LINK,,Copy link,Y,command
+42083,0xA463,IDM_EDIT_SORTLINES_REVERSE_ORDER,,Reverse Line Order,Y,command
+42084,0xA464,IDM_EDIT_INSERT_DATETIME_SHORT,,Date Time (short),Y,command
+42085,0xA465,IDM_EDIT_INSERT_DATETIME_LONG,,Date Time (long),Y,command
+42086,0xA466,IDM_EDIT_INSERT_DATETIME_CUSTOMIZED,,Date Time (customized),Y,command
+42087,0xA467,IDM_EDIT_COPY_ALL_NAMES,,Copy All Filenames,Y,command
+42088,0xA468,IDM_EDIT_COPY_ALL_PATHS,,Copy All File Paths,Y,command
+42089,0xA469,IDM_EDIT_BEGINENDSELECT_COLUMNMODE,,Begin/End Select in Column Mode,Y,command
+42090,0xA46A,IDM_EDIT_MULTISELECTALL,,Ignore Case && Whole Word,Y,command
+42091,0xA46B,IDM_EDIT_MULTISELECTALLMATCHCASE,,Match Case Only,Y,command
+42092,0xA46C,IDM_EDIT_MULTISELECTALLWHOLEWORD,,Match Whole Word Only,Y,command
+42093,0xA46D,IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD,,Match Case && Whole Word,Y,command
+42094,0xA46E,IDM_EDIT_MULTISELECTNEXT,,Ignore Case && Whole Word,Y,command
+42095,0xA46F,IDM_EDIT_MULTISELECTNEXTMATCHCASE,,Match Case Only,Y,command
+42096,0xA470,IDM_EDIT_MULTISELECTNEXTWHOLEWORD,,Match Whole Word Only,Y,command
+42097,0xA471,IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD,,Match Case && Whole Word,Y,command
+42098,0xA472,IDM_EDIT_MULTISELECTUNDO,,Undo the Latest Added Multi-Select,Y,command
+42099,0xA473,IDM_EDIT_MULTISELECTSSKIP,,Skip Current && Go to Next Multi-select,Y,command
+42100,0xA474,IDM_EDIT_SORTLINES_LOCALE_ASCENDING,,Sort Lines In Locale Order Ascending,Y,command
+42101,0xA475,IDM_EDIT_SORTLINES_LOCALE_DESCENDING,,Sort Lines In Locale Order Descending,Y,command
+42102,0xA476,IDM_EDIT_SETREADONLYFORALLDOCS,,Read-Only for All Documents,Y,command
+42103,0xA477,IDM_EDIT_CLEARREADONLYFORALLDOCS,,Clear Read-Only for All Documents,Y,command
+42104,0xA478,IDM_EDIT_SORTLINES_LENGTH_ASCENDING,,Sort Lines By Length Ascending,Y,command
+42105,0xA479,IDM_EDIT_SORTLINES_LENGTH_DESCENDING,,Sort Lines By Length Descending,Y,command
+42106,0xA47A,IDM_EDIT_REDACT_SELECTION,,Redact Selection █ (Shift: ●),Y,command
+43000,0xA7F8,IDM_SEARCH,,,N,constant_or_internal
+43001,0xA7F9,IDM_SEARCH_FIND,,&Find...,Y,command
+43002,0xA7FA,IDM_SEARCH_FINDNEXT,,Find &Next,Y,command
+43003,0xA7FB,IDM_SEARCH_REPLACE,,&Replace...,Y,command
+43004,0xA7FC,IDM_SEARCH_GOTOLINE,,&Go to...,Y,command
+43005,0xA7FD,IDM_SEARCH_TOGGLE_BOOKMARK,,Toggle Bookmark,Y,command
+43006,0xA7FE,IDM_SEARCH_NEXT_BOOKMARK,,Next Bookmark,Y,command
+43007,0xA7FF,IDM_SEARCH_PREV_BOOKMARK,,Previous Bookmark,Y,command
+43008,0xA800,IDM_SEARCH_CLEAR_BOOKMARKS,,Clear All Bookmarks,Y,command
+43009,0xA801,IDM_SEARCH_GOTOMATCHINGBRACE,,Go to &Matching Brace,Y,command
+43010,0xA802,IDM_SEARCH_FINDPREV,,Find &Previous,Y,command
+43011,0xA803,IDM_SEARCH_FINDINCREMENT,,&Incremental Search,Y,command
+43013,0xA805,IDM_SEARCH_FINDINFILES,,Find in Files...,Y,command
+43014,0xA806,IDM_SEARCH_VOLATILE_FINDNEXT,,Find (&Volatile) Next,Y,command
+43015,0xA807,IDM_SEARCH_VOLATILE_FINDPREV,,Find (&Volatile) Previous,Y,command
+43018,0xA80A,IDM_SEARCH_CUTMARKEDLINES,,Cut Bookmarked Lines,Y,command
+43019,0xA80B,IDM_SEARCH_COPYMARKEDLINES,,Copy Bookmarked Lines,Y,command
+43020,0xA80C,IDM_SEARCH_PASTEMARKEDLINES,,Paste to (Replace) Bookmarked Lines,Y,command
+43021,0xA80D,IDM_SEARCH_DELETEMARKEDLINES,,Remove Bookmarked Lines,Y,command
+43022,0xA80E,IDM_SEARCH_MARKALLEXT1,,Style all using 1st style,Y,command
+43023,0xA80F,IDM_SEARCH_UNMARKALLEXT1,,Clear 1st style,Y,command
+43024,0xA810,IDM_SEARCH_MARKALLEXT2,,Style all using 2nd style,Y,command
+43025,0xA811,IDM_SEARCH_UNMARKALLEXT2,,Clear 2nd style,Y,command
+43026,0xA812,IDM_SEARCH_MARKALLEXT3,,Style all using 3rd style,Y,command
+43027,0xA813,IDM_SEARCH_UNMARKALLEXT3,,Clear 3rd style,Y,command
+43028,0xA814,IDM_SEARCH_MARKALLEXT4,,Style all using 4th style,Y,command
+43029,0xA815,IDM_SEARCH_UNMARKALLEXT4,,Clear 4th style,Y,command
+43030,0xA816,IDM_SEARCH_MARKALLEXT5,,Style all using 5th style,Y,command
+43031,0xA817,IDM_SEARCH_UNMARKALLEXT5,,Clear 5th style,Y,command
+43032,0xA818,IDM_SEARCH_CLEARALLMARKS,,Clear all styles,Y,command
+43033,0xA819,IDM_SEARCH_GOPREVMARKER1,,Previous style of 1st style,Y,command
+43034,0xA81A,IDM_SEARCH_GOPREVMARKER2,,Previous style of 2nd style,Y,command
+43035,0xA81B,IDM_SEARCH_GOPREVMARKER3,,Previous style of 3rd style,Y,command
+43036,0xA81C,IDM_SEARCH_GOPREVMARKER4,,Previous style of 4th style,Y,command
+43037,0xA81D,IDM_SEARCH_GOPREVMARKER5,,Previous style of 5th style,Y,command
+43038,0xA81E,IDM_SEARCH_GOPREVMARKER_DEF,,Previous style of Find Mark style,Y,command
+43039,0xA81F,IDM_SEARCH_GONEXTMARKER1,,Next style of 1st style,Y,command
+43040,0xA820,IDM_SEARCH_GONEXTMARKER2,,Next style of 2nd style,Y,command
+43041,0xA821,IDM_SEARCH_GONEXTMARKER3,,Next style of 3rd style,Y,command
+43042,0xA822,IDM_SEARCH_GONEXTMARKER4,,Next style of 4th style,Y,command
+43043,0xA823,IDM_SEARCH_GONEXTMARKER5,,Next style of 5th style,Y,command
+43044,0xA824,IDM_SEARCH_GONEXTMARKER_DEF,,Next style of Find Mark style,Y,command
+43045,0xA825,IDM_FOCUS_ON_FOUND_RESULTS,,Search Results &Window,Y,command
+43046,0xA826,IDM_SEARCH_GOTONEXTFOUND,,Next Search Resul&t,Y,command
+43047,0xA827,IDM_SEARCH_GOTOPREVFOUND,,Previous Search Resul&t,Y,command
+43048,0xA828,IDM_SEARCH_SETANDFINDNEXT,,&Select and Find Next,Y,command
+43049,0xA829,IDM_SEARCH_SETANDFINDPREV,,&Select and Find Previous,Y,command
+43050,0xA82A,IDM_SEARCH_INVERSEMARKS,,Inverse Bookmarks,Y,command
+43051,0xA82B,IDM_SEARCH_DELETEUNMARKEDLINES,,Remove Non-Bookmarked Lines,Y,command
+43052,0xA82C,IDM_SEARCH_FINDCHARINRANGE,,Find characters in rang&e...,Y,command
+43053,0xA82D,IDM_SEARCH_SELECTMATCHINGBRACES,,Select All In-betw&een {} [] or (),Y,command
+43054,0xA82E,IDM_SEARCH_MARK,,Mar&k...,Y,command
+43055,0xA82F,IDM_SEARCH_STYLE1TOCLIP,,Copy Styled Text of 1st Style,Y,command
+43056,0xA830,IDM_SEARCH_STYLE2TOCLIP,,Copy Styled Text of 2nd Style,Y,command
+43057,0xA831,IDM_SEARCH_STYLE3TOCLIP,,Copy Styled Text of 3rd Style,Y,command
+43058,0xA832,IDM_SEARCH_STYLE4TOCLIP,,Copy Styled Text of 4th Style,Y,command
+43059,0xA833,IDM_SEARCH_STYLE5TOCLIP,,Copy Styled Text of 5th Style,Y,command
+43060,0xA834,IDM_SEARCH_ALLSTYLESTOCLIP,,Copy Styled Text of All Styles,Y,command
+43061,0xA835,IDM_SEARCH_MARKEDTOCLIP,,Copy Styled Text of Find Mark style,Y,command
+43062,0xA836,IDM_SEARCH_MARKONEEXT1,,Style one using 1st style,Y,command
+43063,0xA837,IDM_SEARCH_MARKONEEXT2,,Style one using 2nd style,Y,command
+43064,0xA838,IDM_SEARCH_MARKONEEXT3,,Style one using 3rd style,Y,command
+43065,0xA839,IDM_SEARCH_MARKONEEXT4,,Style one using 4th style,Y,command
+43066,0xA83A,IDM_SEARCH_MARKONEEXT5,,Style one using 5th style,Y,command
+43067,0xA83B,IDM_SEARCH_CHANGED_NEXT,,Go to Next Change,Y,command
+43068,0xA83C,IDM_SEARCH_CHANGED_PREV,,Go to Previous Change,Y,command
+43069,0xA83D,IDM_SEARCH_CLEAR_CHANGE_HISTORY,,Clear Change History,Y,command
+43100,0xA85C,IDM_SYSTRAYPOPUP,,,N,constant_or_internal
+43101,0xA85D,IDM_SYSTRAYPOPUP_ACTIVATE,,Activate,Y,command
+43102,0xA85E,IDM_SYSTRAYPOPUP_NEWDOC,,New,Y,command
+43103,0xA85F,IDM_SYSTRAYPOPUP_NEW_AND_PASTE,,New and Paste,Y,command
+43104,0xA860,IDM_SYSTRAYPOPUP_OPENFILE,,Open...,Y,command
+43105,0xA861,IDM_SYSTRAYPOPUP_CLOSE,,Close Tray Icon,Y,command
+43500,0xA9EC,IDM_MISC,,,N,constant_or_internal
+43501,0xA9ED,IDM_DOCLIST_FILESCLOSE,,Close Selected,Y,command
+43502,0xA9EE,IDM_DOCLIST_FILESCLOSEOTHERS,,Close Others,Y,command
+43503,0xA9EF,IDM_DOCLIST_COPYNAMES,,Copy Selected Names,Y,command
+43504,0xA9F0,IDM_DOCLIST_COPYPATHS,,Copy Selected Pathnames,Y,command
+44000,0xABE0,IDM_VIEW,,,N,constant_or_internal
+44009,0xABE9,IDM_VIEW_POSTIT,,&Post-It,Y,command
+44010,0xABEA,IDM_VIEW_FOLDALL,,Fold All,Y,command
+44011,0xABEB,IDM_VIEW_DISTRACTIONFREE,,D&istraction Free Mode,Y,command
+44019,0xABF3,IDM_VIEW_ALL_CHARACTERS,,Show All Characters,Y,command
+44020,0xABF4,IDM_VIEW_INDENT_GUIDE,,Show Indent Guide,Y,command
+44022,0xABF6,IDM_VIEW_WRAP,,&Word wrap,Y,command
+44023,0xABF7,IDM_VIEW_ZOOMIN,,Zoom &In (Ctrl+Mouse Wheel Up),Y,command
+44024,0xABF8,IDM_VIEW_ZOOMOUT,,Zoom &Out (Ctrl+Mouse Wheel Down),Y,command
+44025,0xABF9,IDM_VIEW_TAB_SPACE,,Show Space and Tab,Y,command
+44026,0xABFA,IDM_VIEW_EOL,,Show End of Line,Y,command
+44027,0xABFB,IDM_VIEW_ZOOM_SYNC,,&Synchronize Across Views,Y,command
+44029,0xABFD,IDM_VIEW_UNFOLDALL,,Unfold All,Y,command
+44030,0xABFE,IDM_VIEW_FOLD_CURRENT,,Fold Current Level,Y,command
+44031,0xABFF,IDM_VIEW_UNFOLD_CURRENT,,Unfold Current Level,Y,command
+44032,0xAC00,IDM_VIEW_FULLSCREENTOGGLE,,To&ggle Full Screen Mode,Y,command
+44033,0xAC01,IDM_VIEW_ZOOMRESTORE,,&Restore Default Zoom,Y,command
+44034,0xAC02,IDM_VIEW_ALWAYSONTOP,,Always on &Top,Y,command
+44035,0xAC03,IDM_VIEW_SYNSCROLLV,,Sy&nchronise Vertical Scrolling,Y,command
+44036,0xAC04,IDM_VIEW_SYNSCROLLH,,Syn&chronise Horizontal Scrolling,Y,command
+44041,0xAC09,IDM_VIEW_WRAP_SYMBOL,,Show Wrap Symbol,Y,command
+44042,0xAC0A,IDM_VIEW_HIDELINES,,&Hide Lines,Y,command
+44048,0xAC10,IDM_PINTAB,,,N,constant_or_internal
+44049,0xAC11,IDM_VIEW_SUMMARY,,&Summary...,Y,command
+44050,0xAC12,IDM_VIEW_FOLD,,,N,constant_or_internal
+44051,0xAC13,IDM_VIEW_FOLD_1,,Fold Level 1,Y,command
+44052,0xAC14,IDM_VIEW_FOLD_2,,Fold Level 2,Y,command
+44053,0xAC15,IDM_VIEW_FOLD_3,,Fold Level 3,Y,command
+44054,0xAC16,IDM_VIEW_FOLD_4,,Fold Level 4,Y,command
+44055,0xAC17,IDM_VIEW_FOLD_5,,Fold Level 5,Y,command
+44056,0xAC18,IDM_VIEW_FOLD_6,,Fold Level 6,Y,command
+44057,0xAC19,IDM_VIEW_FOLD_7,,Fold Level 7,Y,command
+44058,0xAC1A,IDM_VIEW_FOLD_8,,Fold Level 8,Y,command
+44060,0xAC1C,IDM_VIEW_UNFOLD,,,N,constant_or_internal
+44061,0xAC1D,IDM_VIEW_UNFOLD_1,,Unfold Level 1,Y,command
+44062,0xAC1E,IDM_VIEW_UNFOLD_2,,Unfold Level 2,Y,command
+44063,0xAC1F,IDM_VIEW_UNFOLD_3,,Unfold Level 3,Y,command
+44064,0xAC20,IDM_VIEW_UNFOLD_4,,Unfold Level 4,Y,command
+44065,0xAC21,IDM_VIEW_UNFOLD_5,,Unfold Level 5,Y,command
+44066,0xAC22,IDM_VIEW_UNFOLD_6,,Unfold Level 6,Y,command
+44067,0xAC23,IDM_VIEW_UNFOLD_7,,Unfold Level 7,Y,command
+44068,0xAC24,IDM_VIEW_UNFOLD_8,,Unfold Level 8,Y,command
+44070,0xAC26,IDM_VIEW_DOCLIST,,Toggle Document List,Y,command
+44072,0xAC28,IDM_VIEW_SWITCHTO_OTHER_VIEW,,Focus on &Another View,Y,command
+44073,0xAC29,IDM_EXPORT_FUNC_LIST_AND_QUIT,,,N,constant_or_internal
+44080,0xAC30,IDM_VIEW_DOC_MAP,,Toggle Document Map,Y,command
+44081,0xAC31,IDM_VIEW_PROJECT_PANEL_1,,Toggle Project Panel 1,Y,command
+44082,0xAC32,IDM_VIEW_PROJECT_PANEL_2,,Toggle Project Panel 2,Y,command
+44083,0xAC33,IDM_VIEW_PROJECT_PANEL_3,,Toggle Project Panel 3,Y,command
+44084,0xAC34,IDM_VIEW_FUNC_LIST,,Toggle Function List,Y,command
+44085,0xAC35,IDM_VIEW_FILEBROWSER,,Toggle Folder as Workspace,Y,command
+44086,0xAC36,IDM_VIEW_TAB1,,1st Tab,Y,command
+44087,0xAC37,IDM_VIEW_TAB2,,2nd Tab,Y,command
+44088,0xAC38,IDM_VIEW_TAB3,,3rd Tab,Y,command
+44089,0xAC39,IDM_VIEW_TAB4,,4th Tab,Y,command
+44090,0xAC3A,IDM_VIEW_TAB5,,5th Tab,Y,command
+44091,0xAC3B,IDM_VIEW_TAB6,,6th Tab,Y,command
+44092,0xAC3C,IDM_VIEW_TAB7,,7th Tab,Y,command
+44093,0xAC3D,IDM_VIEW_TAB8,,8th Tab,Y,command
+44094,0xAC3E,IDM_VIEW_TAB9,,9th Tab,Y,command
+44095,0xAC3F,IDM_VIEW_TAB_NEXT,,Next Tab,Y,command
+44096,0xAC40,IDM_VIEW_TAB_PREV,,Previous Tab,Y,command
+44097,0xAC41,IDM_VIEW_MONITORING,,Monito&ring (tail -f),Y,command
+44098,0xAC42,IDM_VIEW_TAB_MOVEFORWARD,,Move Tab Forward,Y,command
+44099,0xAC43,IDM_VIEW_TAB_MOVEBACKWARD,,Move Tab Backward,Y,command
+44100,0xAC44,IDM_VIEW_IN_FIREFOX,,View current file in &Firefox,Y,command
+44101,0xAC45,IDM_VIEW_IN_CHROME,,View current file in &Chrome,Y,command
+44102,0xAC46,IDM_VIEW_IN_EDGE,,View current file in &Edge,Y,command
+44103,0xAC47,IDM_VIEW_IN_IE,,View current file in &IE,Y,command
+44104,0xAC48,IDM_VIEW_SWITCHTO_PROJECT_PANEL_1,,Switch to Project Panel 1,Y,command
+44105,0xAC49,IDM_VIEW_SWITCHTO_PROJECT_PANEL_2,,Switch to Project Panel 2,Y,command
+44106,0xAC4A,IDM_VIEW_SWITCHTO_PROJECT_PANEL_3,,Switch to Project Panel 3,Y,command
+44107,0xAC4B,IDM_VIEW_SWITCHTO_FILEBROWSER,,Switch to Folder as Workspace,Y,command
+44108,0xAC4C,IDM_VIEW_SWITCHTO_FUNC_LIST,,Switch to Function List,Y,command
+44109,0xAC4D,IDM_VIEW_SWITCHTO_DOCLIST,,Switch to Document List,Y,command
+44110,0xAC4E,IDM_VIEW_TAB_COLOUR_NONE,,Remove Tab Color,Y,command
+44111,0xAC4F,IDM_VIEW_TAB_COLOUR_1,,Apply Tab Color 1,Y,command
+44112,0xAC50,IDM_VIEW_TAB_COLOUR_2,,Apply Tab Color 2,Y,command
+44113,0xAC51,IDM_VIEW_TAB_COLOUR_3,,Apply Tab Color 3,Y,command
+44114,0xAC52,IDM_VIEW_TAB_COLOUR_4,,Apply Tab Color 4,Y,command
+44115,0xAC53,IDM_VIEW_TAB_COLOUR_5,,Apply Tab Color 5,Y,command
+44116,0xAC54,IDM_VIEW_TAB_START,,First Tab,Y,command
+44117,0xAC55,IDM_VIEW_TAB_END,,Last Tab,Y,command
+44130,0xAC62,IDM_VIEW_NPC,,Show Non-Printing Characters,Y,command
+44131,0xAC63,IDM_VIEW_NPC_CCUNIEOL,,Show Control Characters && Unicode EOL,Y,command
+45000,0xAFC8,IDM_FORMAT,,,N,constant_or_internal
+45001,0xAFC9,IDM_FORMAT_TODOS,,EOL Conversion to Windows (CR LF),Y,command
+45002,0xAFCA,IDM_FORMAT_TOUNIX,,EOL Conversion to Unix (LF),Y,command
+45003,0xAFCB,IDM_FORMAT_TOMAC,,EOL Conversion to Macintosh (CR),Y,command
+45004,0xAFCC,IDM_FORMAT_ANSI,,ANSI,Y,command
+45005,0xAFCD,IDM_FORMAT_UTF_8,,UTF-8-BOM,Y,command
+45006,0xAFCE,IDM_FORMAT_UTF_16BE,,UTF-16 BE BOM,Y,command
+45007,0xAFCF,IDM_FORMAT_UTF_16LE,,UTF-16 LE BOM,Y,command
+45008,0xAFD0,IDM_FORMAT_AS_UTF_8,,UTF-8,Y,command
+45009,0xAFD1,IDM_FORMAT_CONV2_ANSI,,Convert to ANSI,Y,command
+45010,0xAFD2,IDM_FORMAT_CONV2_AS_UTF_8,,Convert to UTF-8,Y,command
+45011,0xAFD3,IDM_FORMAT_CONV2_UTF_8,,Convert to UTF-8-BOM,Y,command
+45012,0xAFD4,IDM_FORMAT_CONV2_UTF_16BE,,Convert to UTF-16 BE BOM,Y,command
+45013,0xAFD5,IDM_FORMAT_CONV2_UTF_16LE,,Convert to UTF-16 LE BOM,Y,command
+45020,0xAFDC,IDM_FORMAT_ENCODE,IDM_FORMAT_WIN_1250,,N,constant_or_internal
+45020,0xAFDC,IDM_FORMAT_WIN_1250,IDM_FORMAT_ENCODE,,N,constant_or_internal
+45021,0xAFDD,IDM_FORMAT_WIN_1251,,,N,constant_or_internal
+45022,0xAFDE,IDM_FORMAT_WIN_1252,,,N,constant_or_internal
+45023,0xAFDF,IDM_FORMAT_WIN_1253,,,N,constant_or_internal
+45024,0xAFE0,IDM_FORMAT_WIN_1254,,,N,constant_or_internal
+45025,0xAFE1,IDM_FORMAT_WIN_1255,,,N,constant_or_internal
+45026,0xAFE2,IDM_FORMAT_WIN_1256,,,N,constant_or_internal
+45027,0xAFE3,IDM_FORMAT_WIN_1257,,,N,constant_or_internal
+45028,0xAFE4,IDM_FORMAT_WIN_1258,,,N,constant_or_internal
+45029,0xAFE5,IDM_FORMAT_ISO_8859_1,,,N,constant_or_internal
+45030,0xAFE6,IDM_FORMAT_ISO_8859_2,,,N,constant_or_internal
+45031,0xAFE7,IDM_FORMAT_ISO_8859_3,,,N,constant_or_internal
+45032,0xAFE8,IDM_FORMAT_ISO_8859_4,,,N,constant_or_internal
+45033,0xAFE9,IDM_FORMAT_ISO_8859_5,,,N,constant_or_internal
+45034,0xAFEA,IDM_FORMAT_ISO_8859_6,,,N,constant_or_internal
+45035,0xAFEB,IDM_FORMAT_ISO_8859_7,,,N,constant_or_internal
+45036,0xAFEC,IDM_FORMAT_ISO_8859_8,,,N,constant_or_internal
+45037,0xAFED,IDM_FORMAT_ISO_8859_9,,,N,constant_or_internal
+45040,0xAFF0,IDM_FORMAT_ISO_8859_13,,,N,constant_or_internal
+45041,0xAFF1,IDM_FORMAT_ISO_8859_14,,,N,constant_or_internal
+45042,0xAFF2,IDM_FORMAT_ISO_8859_15,,,N,constant_or_internal
+45044,0xAFF4,IDM_FORMAT_DOS_437,,,N,constant_or_internal
+45045,0xAFF5,IDM_FORMAT_DOS_720,,,N,constant_or_internal
+45046,0xAFF6,IDM_FORMAT_DOS_737,,,N,constant_or_internal
+45047,0xAFF7,IDM_FORMAT_DOS_775,,,N,constant_or_internal
+45048,0xAFF8,IDM_FORMAT_DOS_850,,,N,constant_or_internal
+45049,0xAFF9,IDM_FORMAT_DOS_852,,,N,constant_or_internal
+45050,0xAFFA,IDM_FORMAT_DOS_855,,,N,constant_or_internal
+45051,0xAFFB,IDM_FORMAT_DOS_857,,,N,constant_or_internal
+45052,0xAFFC,IDM_FORMAT_DOS_858,,,N,constant_or_internal
+45053,0xAFFD,IDM_FORMAT_DOS_860,,OEM 860: Portuguese,Y,command
+45054,0xAFFE,IDM_FORMAT_DOS_861,,OEM 861: Icelandic,Y,command
+45055,0xAFFF,IDM_FORMAT_DOS_862,,,N,constant_or_internal
+45056,0xB000,IDM_FORMAT_DOS_863,,OEM 863: French,Y,command
+45057,0xB001,IDM_FORMAT_DOS_865,,OEM 865: Nordic,Y,command
+45058,0xB002,IDM_FORMAT_DOS_866,,,N,constant_or_internal
+45059,0xB003,IDM_FORMAT_DOS_869,,,N,constant_or_internal
+45060,0xB004,IDM_FORMAT_BIG5,,Big5 (Traditional),Y,command
+45061,0xB005,IDM_FORMAT_GB2312,,GB2312 (Simplified),Y,command
+45062,0xB006,IDM_FORMAT_SHIFT_JIS,,,N,constant_or_internal
+45063,0xB007,IDM_FORMAT_KOREAN_WIN,,,N,constant_or_internal
+45064,0xB008,IDM_FORMAT_EUC_KR,,,N,constant_or_internal
+45065,0xB009,IDM_FORMAT_TIS_620,,,N,constant_or_internal
+45066,0xB00A,IDM_FORMAT_MAC_CYRILLIC,,,N,constant_or_internal
+45067,0xB00B,IDM_FORMAT_KOI8U_CYRILLIC,,,N,constant_or_internal
+45068,0xB00C,IDM_FORMAT_ENCODE_END,IDM_FORMAT_KOI8R_CYRILLIC,,N,constant_or_internal
+45068,0xB00C,IDM_FORMAT_KOI8R_CYRILLIC,IDM_FORMAT_ENCODE_END,,N,constant_or_internal
+46000,0xB3B0,IDM_LANG,,,N,constant_or_internal
+46001,0xB3B1,IDM_LANGSTYLE_CONFIG_DLG,,Style Configurator...,Y,command
+46002,0xB3B2,IDM_LANG_C,,,N,constant_or_internal
+46003,0xB3B3,IDM_LANG_CPP,,,N,constant_or_internal
+46004,0xB3B4,IDM_LANG_JAVA,,,N,constant_or_internal
+46005,0xB3B5,IDM_LANG_HTML,,,N,constant_or_internal
+46006,0xB3B6,IDM_LANG_XML,,,N,constant_or_internal
+46007,0xB3B7,IDM_LANG_JS,,,N,constant_or_internal
+46008,0xB3B8,IDM_LANG_PHP,,,N,constant_or_internal
+46009,0xB3B9,IDM_LANG_ASP,,,N,constant_or_internal
+46010,0xB3BA,IDM_LANG_CSS,,,N,constant_or_internal
+46011,0xB3BB,IDM_LANG_PASCAL,,,N,constant_or_internal
+46012,0xB3BC,IDM_LANG_PYTHON,,,N,constant_or_internal
+46013,0xB3BD,IDM_LANG_PERL,,,N,constant_or_internal
+46014,0xB3BE,IDM_LANG_OBJC,,,N,constant_or_internal
+46015,0xB3BF,IDM_LANG_ASCII,,,N,constant_or_internal
+46016,0xB3C0,IDM_LANG_TEXT,,None (Normal Text),Y,command
+46017,0xB3C1,IDM_LANG_RC,,,N,constant_or_internal
+46018,0xB3C2,IDM_LANG_MAKEFILE,,,N,constant_or_internal
+46019,0xB3C3,IDM_LANG_INI,,,N,constant_or_internal
+46020,0xB3C4,IDM_LANG_SQL,,,N,constant_or_internal
+46021,0xB3C5,IDM_LANG_VB,,,N,constant_or_internal
+46022,0xB3C6,IDM_LANG_BATCH,,,N,constant_or_internal
+46023,0xB3C7,IDM_LANG_CS,,,N,constant_or_internal
+46024,0xB3C8,IDM_LANG_LUA,,,N,constant_or_internal
+46025,0xB3C9,IDM_LANG_TEX,,,N,constant_or_internal
+46026,0xB3CA,IDM_LANG_FORTRAN,,,N,constant_or_internal
+46027,0xB3CB,IDM_LANG_BASH,,,N,constant_or_internal
+46028,0xB3CC,IDM_LANG_FLASH,,,N,constant_or_internal
+46029,0xB3CD,IDM_LANG_NSIS,,,N,constant_or_internal
+46030,0xB3CE,IDM_LANG_TCL,,,N,constant_or_internal
+46031,0xB3CF,IDM_LANG_LISP,,,N,constant_or_internal
+46032,0xB3D0,IDM_LANG_SCHEME,,,N,constant_or_internal
+46033,0xB3D1,IDM_LANG_ASM,,,N,constant_or_internal
+46034,0xB3D2,IDM_LANG_DIFF,,,N,constant_or_internal
+46035,0xB3D3,IDM_LANG_PROPS,,,N,constant_or_internal
+46036,0xB3D4,IDM_LANG_PS,,,N,constant_or_internal
+46037,0xB3D5,IDM_LANG_RUBY,,,N,constant_or_internal
+46038,0xB3D6,IDM_LANG_SMALLTALK,,,N,constant_or_internal
+46039,0xB3D7,IDM_LANG_VHDL,,,N,constant_or_internal
+46040,0xB3D8,IDM_LANG_CAML,,,N,constant_or_internal
+46041,0xB3D9,IDM_LANG_KIX,,,N,constant_or_internal
+46042,0xB3DA,IDM_LANG_ADA,,,N,constant_or_internal
+46043,0xB3DB,IDM_LANG_VERILOG,,,N,constant_or_internal
+46044,0xB3DC,IDM_LANG_AU3,,,N,constant_or_internal
+46045,0xB3DD,IDM_LANG_MATLAB,,,N,constant_or_internal
+46046,0xB3DE,IDM_LANG_HASKELL,,,N,constant_or_internal
+46047,0xB3DF,IDM_LANG_INNO,,,N,constant_or_internal
+46048,0xB3E0,IDM_LANG_CMAKE,,,N,constant_or_internal
+46049,0xB3E1,IDM_LANG_YAML,,,N,constant_or_internal
+46050,0xB3E2,IDM_LANG_COBOL,,,N,constant_or_internal
+46051,0xB3E3,IDM_LANG_D,,,N,constant_or_internal
+46052,0xB3E4,IDM_LANG_GUI4CLI,,,N,constant_or_internal
+46053,0xB3E5,IDM_LANG_POWERSHELL,,,N,constant_or_internal
+46054,0xB3E6,IDM_LANG_R,,,N,constant_or_internal
+46055,0xB3E7,IDM_LANG_JSP,,,N,constant_or_internal
+46056,0xB3E8,IDM_LANG_COFFEESCRIPT,,,N,constant_or_internal
+46057,0xB3E9,IDM_LANG_JSON,,,N,constant_or_internal
+46058,0xB3EA,IDM_LANG_FORTRAN_77,,,N,constant_or_internal
+46059,0xB3EB,IDM_LANG_BAANC,,,N,constant_or_internal
+46060,0xB3EC,IDM_LANG_SREC,,,N,constant_or_internal
+46061,0xB3ED,IDM_LANG_IHEX,,,N,constant_or_internal
+46062,0xB3EE,IDM_LANG_TEHEX,,,N,constant_or_internal
+46063,0xB3EF,IDM_LANG_SWIFT,,,N,constant_or_internal
+46064,0xB3F0,IDM_LANG_ASN1,,,N,constant_or_internal
+46065,0xB3F1,IDM_LANG_AVS,,,N,constant_or_internal
+46066,0xB3F2,IDM_LANG_BLITZBASIC,,,N,constant_or_internal
+46067,0xB3F3,IDM_LANG_PUREBASIC,,,N,constant_or_internal
+46068,0xB3F4,IDM_LANG_FREEBASIC,,,N,constant_or_internal
+46069,0xB3F5,IDM_LANG_CSOUND,,,N,constant_or_internal
+46070,0xB3F6,IDM_LANG_ERLANG,,,N,constant_or_internal
+46071,0xB3F7,IDM_LANG_ESCRIPT,,,N,constant_or_internal
+46072,0xB3F8,IDM_LANG_FORTH,,,N,constant_or_internal
+46073,0xB3F9,IDM_LANG_LATEX,,,N,constant_or_internal
+46074,0xB3FA,IDM_LANG_MMIXAL,,,N,constant_or_internal
+46075,0xB3FB,IDM_LANG_NIM,,,N,constant_or_internal
+46076,0xB3FC,IDM_LANG_NNCRONTAB,,,N,constant_or_internal
+46077,0xB3FD,IDM_LANG_OSCRIPT,,,N,constant_or_internal
+46078,0xB3FE,IDM_LANG_REBOL,,,N,constant_or_internal
+46079,0xB3FF,IDM_LANG_REGISTRY,,,N,constant_or_internal
+46080,0xB400,IDM_LANG_RUST,,,N,constant_or_internal
+46081,0xB401,IDM_LANG_SPICE,,,N,constant_or_internal
+46082,0xB402,IDM_LANG_TXT2TAGS,,,N,constant_or_internal
+46083,0xB403,IDM_LANG_VISUALPROLOG,,,N,constant_or_internal
+46084,0xB404,IDM_LANG_TYPESCRIPT,,,N,constant_or_internal
+46085,0xB405,IDM_LANG_JSON5,,,N,constant_or_internal
+46086,0xB406,IDM_LANG_MSSQL,,,N,constant_or_internal
+46087,0xB407,IDM_LANG_GDSCRIPT,,,N,constant_or_internal
+46088,0xB408,IDM_LANG_HOLLYWOOD,,,N,constant_or_internal
+46089,0xB409,IDM_LANG_GOLANG,,,N,constant_or_internal
+46090,0xB40A,IDM_LANG_RAKU,,,N,constant_or_internal
+46091,0xB40B,IDM_LANG_TOML,,,N,constant_or_internal
+46092,0xB40C,IDM_LANG_SAS,,,N,constant_or_internal
+46093,0xB40D,IDM_LANG_ERRORLIST,,,N,constant_or_internal
+46094,0xB40E,IDM_LANG_ESCSEQ,,,N,constant_or_internal
+46095,0xB40F,IDM_LANG_STTXT,,,N,constant_or_internal
+46165,0xB455,IDM_LANG_EXTERNAL,,,N,constant_or_internal
+46179,0xB463,IDM_LANG_EXTERNAL_LIMIT,,,N,constant_or_internal
+46180,0xB464,IDM_LANG_USER,,User-Defined,Y,command
+46210,0xB482,IDM_LANG_USER_LIMIT,,,N,constant_or_internal
+46250,0xB4AA,IDM_LANG_USER_DLG,,Define your language...,Y,command
+46300,0xB4DC,IDM_LANG_OPENUDLDIR,,Open User Defined Language folder...,Y,command
+46301,0xB4DD,IDM_LANG_UDLCOLLECTION_PROJECT_SITE,,Notepad++ User Defined Languages Collection,Y,command
+47000,0xB798,IDM_ABOUT,,About Notepad++,Y,command
+47001,0xB799,IDM_HOMESWEETHOME,,Notepad++ Home,Y,command
+47002,0xB79A,IDM_PROJECTPAGE,,Notepad++ Project Page,Y,command
+47003,0xB79B,IDM_ONLINEDOCUMENT,,Notepad++ Online User Manual,Y,command
+47004,0xB79C,IDM_FORUM,,Notepad++ Community (Forum),Y,command
+47006,0xB79E,IDM_UPDATE_NPP,,Update Notepad++,Y,command
+47009,0xB7A1,IDM_CONFUPDATERPROXY,,Set Updater Proxy...,Y,command
+47010,0xB7A2,IDM_CMDLINEARGUMENTS,,Command Line Arguments...,Y,command
+47012,0xB7A4,IDM_DEBUGINFO,,Debug Info...,Y,command
+48000,0xBB80,IDM_SETTING,,,N,constant_or_internal
+48005,0xBB85,IDM_SETTING_IMPORTPLUGIN,,Import plugin(s)...,Y,command
+48006,0xBB86,IDM_SETTING_IMPORTSTYLETHEMES,,Import style theme(s)...,Y,command
+48008,0xBB88,IDM_SETTING_TRAYICON,,,N,constant_or_internal
+48009,0xBB89,IDM_SETTING_SHORTCUT_MAPPER,,Shortcut Mapper...,Y,command
+48010,0xBB8A,IDM_SETTING_REMEMBER_LAST_SESSION,,,N,constant_or_internal
+48011,0xBB8B,IDM_SETTING_PREFERENCE,,Preferences...,Y,command
+48014,0xBB8E,IDM_SETTING_OPENPLUGINSDIR,,Open Plugins Folder...,Y,command
+48015,0xBB8F,IDM_SETTING_PLUGINADM,,Plugins Admin...,Y,command
+48016,0xBB90,IDM_SETTING_SHORTCUT_MAPPER_MACRO,,Modify Shortcut/Delete Macro...,Y,command
+48017,0xBB91,IDM_SETTING_SHORTCUT_MAPPER_RUN,,Modify Shortcut/Delete Command...,Y,command
+48018,0xBB92,IDM_SETTING_EDITCONTEXTMENU,,Edit Popup ContextMenu,Y,command
+48500,0xBD74,IDM_TOOL,,,N,constant_or_internal
+48501,0xBD75,IDM_TOOL_MD5_GENERATE,,Generate...,Y,command
+48502,0xBD76,IDM_TOOL_MD5_GENERATEFROMFILE,,Generate from files...,Y,command
+48503,0xBD77,IDM_TOOL_MD5_GENERATEINTOCLIPBOARD,,Generate from selection into clipboard,Y,command
+48504,0xBD78,IDM_TOOL_SHA256_GENERATE,,Generate...,Y,command
+48505,0xBD79,IDM_TOOL_SHA256_GENERATEFROMFILE,,Generate from files...,Y,command
+48506,0xBD7A,IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD,,Generate from selection into clipboard,Y,command
+48507,0xBD7B,IDM_TOOL_SHA1_GENERATE,,Generate...,Y,command
+48508,0xBD7C,IDM_TOOL_SHA1_GENERATEFROMFILE,,Generate from files...,Y,command
+48509,0xBD7D,IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD,,Generate from selection into clipboard,Y,command
+48510,0xBD7E,IDM_TOOL_SHA512_GENERATE,,Generate...,Y,command
+48511,0xBD7F,IDM_TOOL_SHA512_GENERATEFROMFILE,,Generate from files...,Y,command
+48512,0xBD80,IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD,,Generate from selection into clipboard,Y,command
+49000,0xBF68,IDM_EXECUTE,,&Run...,Y,command
+49001,0xBF69,IDM_EXECUTE_VALIDATE_SHORTCUTSXML,,Validate shortcuts.xml,Y,command
+50000,0xC350,IDM_EDIT_AUTOCOMPLETE,,Function Completion,Y,command
+50001,0xC351,IDM_EDIT_AUTOCOMPLETE_CURRENTFILE,,Word Completion,Y,command
+50002,0xC352,IDM_EDIT_FUNCCALLTIP,,Function Parameters Hint,Y,command
+50006,0xC356,IDM_EDIT_AUTOCOMPLETE_PATH,,Path Completion,Y,command
+50010,0xC35A,IDM_EDIT_FUNCCALLTIP_PREVIOUS,,Function Parameters Previous Hint,Y,command
+50011,0xC35B,IDM_EDIT_FUNCCALLTIP_NEXT,,Function Parameters Next Hint,Y,command

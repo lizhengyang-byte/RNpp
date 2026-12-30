@@ -1,0 +1,1036 @@
+﻿id,id_hex,english,idm_macro,class
+0,0x0000,Workspace,,ui_string_or_control
+1,0x0001,Edit,,ui_string_or_control
+2,0x0002,&Skip,,ui_string_or_control
+4,0x0004,Always load n&etwork path,,ui_string_or_control
+5,0x0005,N&o to all,,ui_string_or_control
+6,0x0006,Always &load from this server,,ui_string_or_control
+7,0x0007,&Always skip network path,,ui_string_or_control
+1001,0x03E9,Print No&w,IDM_FILE_PRINTNOW,command
+1603,0x0643,Match &whole word only,,ui_string_or_control
+1604,0x0644,Match &case,,ui_string_or_control
+1605,0x0645,Re&gular expression,,ui_string_or_control
+1606,0x0646,Wra&p around,,ui_string_or_control
+1608,0x0648,&Replace,,ui_string_or_control
+1609,0x0649,Replace &All,,ui_string_or_control
+1611,0x064B,Rep&lace with:,,ui_string_or_control
+1614,0x064E,Coun&t,,ui_string_or_control
+1615,0x064F,Mark All,,ui_string_or_control
+1616,0x0650,Book&mark line,,ui_string_or_control
+1618,0x0652,Purge for each search,,ui_string_or_control
+1620,0x0654,&Find what:,,ui_string_or_control
+1624,0x0658,Search mode,,ui_string_or_control
+1625,0x0659,&Normal,,ui_string_or_control
+1626,0x065A,"E&xtended (\n, \r, \t, \0, \x...)",,ui_string_or_control
+1632,0x0660,In select&ion,,ui_string_or_control
+1633,0x0661,Clear all marks,,ui_string_or_control
+1635,0x0663,Replace All in All &Opened Documents,,ui_string_or_control
+1636,0x0664,Find All in All &Opened Documents,,ui_string_or_control
+1641,0x0669,Find All in Current Document,,ui_string_or_control
+1654,0x0676,Filter&s:,,ui_string_or_control
+1655,0x0677,Dir&ectory:,,ui_string_or_control
+1656,0x0678,Find All,,ui_string_or_control
+1658,0x067A,In all su&b-folders,,ui_string_or_control
+1659,0x067B,In &hidden folders,,ui_string_or_control
+1660,0x067C,Replace in Files,,ui_string_or_control
+1662,0x067E,Project Panel 1,,ui_string_or_control
+1663,0x067F,Project Panel 2,,ui_string_or_control
+1664,0x0680,Project Panel 3,,ui_string_or_control
+1665,0x0681,Replace in Projects,,ui_string_or_control
+1681,0x0691,Find:,,ui_string_or_control
+1685,0x0695,Match &case,,ui_string_or_control
+1686,0x0696,Transparenc&y,,ui_string_or_control
+1687,0x0697,On losing focus,,ui_string_or_control
+1688,0x0698,Always,,ui_string_or_control
+1690,0x069A,&Highlight all,,ui_string_or_control
+1691,0x069B,C&ount,,ui_string_or_control
+1703,0x06A7,&. matches newline,,ui_string_or_control
+1711,0x06AF,&Find what:,,ui_string_or_control
+1713,0x06B1,Search &only in found lines,,ui_string_or_control
+1714,0x06B2,Match &whole word only,,ui_string_or_control
+1715,0x06B3,Match &case,,ui_string_or_control
+1716,0x06B4,Search Mode,,ui_string_or_control
+1717,0x06B5,&Normal,,ui_string_or_control
+1718,0x06B6,"E&xtended (\n, \r, \t, \0, \x...)",,ui_string_or_control
+1719,0x06B7,Re&gular expression,,ui_string_or_control
+1720,0x06B8,&. matches newline,,ui_string_or_control
+1721,0x06B9,▲,,ui_string_or_control
+1722,0x06BA,Backward direction,,ui_string_or_control
+1723,0x06BB,▼ Find Next,,ui_string_or_control
+1725,0x06BD,Copy Marked Text,,ui_string_or_control
+1726,0x06BE,⇅ Swap Find with Replace,,ui_string_or_control
+1727,0x06BF,⤵ Copy from Find to Replace,,ui_string_or_control
+1728,0x06C0,⤴ Copy from Replace to Find,,ui_string_or_control
+1752,0x06D8,&Copy debug info to clipboard,,ui_string_or_control
+1761,0x06E1,"Save file ""$STR_REPLACE$"" ?",,ui_string_or_control
+1766,0x06E6,"Are you sure you want to save all modified documents?  Choose ""Always yes"" if you don't want to see this dialog again. You can re-activate this dialog in Preferences later.",,ui_string_or_control
+1771,0x06EB,"Network Path Warning:  $STR_REPLACE$  Loading this file will cause Windows to automatically authenticate to its server, potentially exposing your Windows login information. Load anyway?",,ui_string_or_control
+1903,0x076F,The Program to Run,,ui_string_or_control
+1904,0x0770,Save...,,ui_string_or_control
+1922,0x0782,Choose files to &generate SHA-512...,,ui_string_or_control
+1924,0x0784,Co&py to Clipboard,,ui_string_or_control
+1932,0x078C,Treat each line as a &separate string,,ui_string_or_control
+1934,0x078E,Co&py to Clipboard,,ui_string_or_control
+2004,0x07D4,You are here:,,ui_string_or_control
+2005,0x07D5,You want to go to:,,ui_string_or_control
+2006,0x07D6,You can't go further than:,,ui_string_or_control
+2007,0x07D7,&Line,,ui_string_or_control
+2008,0x07D8,&Offset,,ui_string_or_control
+2023,0x07E7,&Text to Insert,,ui_string_or_control
+2024,0x07E8,&Dec,,ui_string_or_control
+2025,0x07E9,&Oct,,ui_string_or_control
+2026,0x07EA,&Hex,,ui_string_or_control
+2027,0x07EB,&Bin,,ui_string_or_control
+2030,0x07EE,&Initial number:,,ui_string_or_control
+2031,0x07EF,Increase b&y:,,ui_string_or_control
+2032,0x07F0,Format,,ui_string_or_control
+2033,0x07F1,&Number to Insert,,ui_string_or_control
+2036,0x07F4,&Repeat:,,ui_string_or_control
+2038,0x07F6,&Leading:,,ui_string_or_control
+2204,0x089C,Bold,,ui_string_or_control
+2205,0x089D,Italic,,ui_string_or_control
+2206,0x089E,Foreground color,,ui_string_or_control
+2207,0x089F,Background color,,ui_string_or_control
+2208,0x08A0,Font name:,,ui_string_or_control
+2209,0x08A1,Font size:,,ui_string_or_control
+2211,0x08A3,Style:,,ui_string_or_control
+2212,0x08A4,Color Style,,ui_string_or_control
+2213,0x08A5,Font Style,,ui_string_or_control
+2214,0x08A6,Default ext.:,,ui_string_or_control
+2216,0x08A8,User ext.:,,ui_string_or_control
+2218,0x08AA,Underline,,ui_string_or_control
+2219,0x08AB,Default keywords,,ui_string_or_control
+2221,0x08AD,User-defined keywords,,ui_string_or_control
+2225,0x08B1,Language:,,ui_string_or_control
+2226,0x08B2,Force foreground color for all styles,,ui_string_or_control
+2227,0x08B3,Force background color for all styles,,ui_string_or_control
+2228,0x08B4,Force font choice for all styles,,ui_string_or_control
+2229,0x08B5,Force font size choice for all styles,,ui_string_or_control
+2230,0x08B6,Force bold choice for all styles,,ui_string_or_control
+2231,0x08B7,Force italic choice for all styles,,ui_string_or_control
+2232,0x08B8,Force underline choice for all styles,,ui_string_or_control
+2234,0x08BA,Go to settings,,ui_string_or_control
+2235,0x08BB,What is Global override?,,ui_string_or_control
+2301,0x08FD,Save && Close,,ui_string_or_control
+2303,0x08FF,Transparency,,ui_string_or_control
+2306,0x0902,Select theme: ,,ui_string_or_control
+2602,0x0A2A,Modify,,ui_string_or_control
+2603,0x0A2B,Delete,,ui_string_or_control
+2606,0x0A2E,Clear,,ui_string_or_control
+2607,0x0A2F,Filter: ,,ui_string_or_control
+2901,0x0B55,&Non-ASCII characters (128–255),,ui_string_or_control
+2902,0x0B56,&ASCII characters (0–127),,ui_string_or_control
+2903,0x0B57,Custom &range (0–255):,,ui_string_or_control
+2906,0x0B5A,&Up,,ui_string_or_control
+2907,0x0B5B,&Down,,ui_string_or_control
+2908,0x0B5C,Direction,,ui_string_or_control
+2909,0x0B5D,Wra&p around,,ui_string_or_control
+2910,0x0B5E,&Find,,ui_string_or_control
+3111,0x0C27,Rename,,ui_string_or_control
+3112,0x0C28,Add Folder,,ui_string_or_control
+3113,0x0C29,Add Files...,,ui_string_or_control
+3114,0x0C2A,Remove,,ui_string_or_control
+3115,0x0C2B,Remove,,ui_string_or_control
+3116,0x0C2C,Modify File Path,,ui_string_or_control
+3117,0x0C2D,Add Files from Directory...,,ui_string_or_control
+3118,0x0C2E,Move Up,,ui_string_or_control
+3119,0x0C2F,Move Down,,ui_string_or_control
+3121,0x0C31,Add New Project,,ui_string_or_control
+3122,0x0C32,New Workspace,,ui_string_or_control
+3123,0x0C33,Open Workspace,,ui_string_or_control
+3124,0x0C34,Reload Workspace,,ui_string_or_control
+3125,0x0C35,Save,,ui_string_or_control
+3126,0x0C36,Save As...,,ui_string_or_control
+3127,0x0C37,Save a Copy As...,,ui_string_or_control
+3128,0x0C38,Find in Projects...,,ui_string_or_control
+3511,0x0DB7,Remove,,ui_string_or_control
+3512,0x0DB8,Remove All,,ui_string_or_control
+3513,0x0DB9,Add,,ui_string_or_control
+3514,0x0DBA,Run by system,,ui_string_or_control
+3515,0x0DBB,Open,,ui_string_or_control
+3516,0x0DBC,Copy path,,ui_string_or_control
+3517,0x0DBD,Find in Files...,,ui_string_or_control
+3518,0x0DBE,Explorer here,,ui_string_or_control
+3519,0x0DBF,CMD here,,ui_string_or_control
+3520,0x0DC0,Copy file name,,ui_string_or_control
+3521,0x0DC1,PowerShell here,,ui_string_or_control
+4008,0x0FA8,Please exit Notepad++ and relaunch Notepad++ in Administrator mode to use this feature.,,ui_string_or_control
+4009,0x0FA9,Supported extensions:,,ui_string_or_control
+4010,0x0FAA,Registered extensions:,,ui_string_or_control
+5006,0x138E,Name,,ui_string_or_control
+5007,0x138F,This will remove shortcut from this command,,ui_string_or_control
+5008,0x1390,Add,,ui_string_or_control
+5009,0x1391,Remove,,ui_string_or_control
+5010,0x1392,Apply,,ui_string_or_control
+5012,0x1394,CONFLICT FOUND!,,ui_string_or_control
+5501,0x157D,&Search:,,ui_string_or_control
+5503,0x157F,&Install,,ui_string_or_control
+5504,0x1580,&Update,,ui_string_or_control
+5505,0x1581,&Remove,,ui_string_or_control
+5508,0x1584,&Next,,ui_string_or_control
+5509,0x1585,Plugin list version:,,ui_string_or_control
+5511,0x1587,Plugin list repository,,ui_string_or_control
+5512,0x1588,D&eactivate,,ui_string_or_control
+5513,0x1589,&Activate,,ui_string_or_control
+6001,0x1771,Close,,ui_string_or_control
+6011,0x177B,Colorization,,ui_string_or_control
+6012,0x177C,Complete,,ui_string_or_control
+6013,0x177D,Partial,,ui_string_or_control
+6014,0x177E,Color choice,,ui_string_or_control
+6015,0x177F,Default,,ui_string_or_control
+6016,0x1780,Red,,ui_string_or_control
+6017,0x1781,Green,,ui_string_or_control
+6018,0x1782,Blue,,ui_string_or_control
+6019,0x1783,Purple,,ui_string_or_control
+6020,0x1784,Cyan,,ui_string_or_control
+6021,0x1785,Olive,,ui_string_or_control
+6022,0x1786,Yellow,,ui_string_or_control
+6023,0x1787,System Accent,,ui_string_or_control
+6024,0x1788,Custom,,ui_string_or_control
+6102,0x17D6,Hide,,ui_string_or_control
+6103,0x17D7,Fluent UI: small,,ui_string_or_control
+6104,0x17D8,Fluent UI: large,,ui_string_or_control
+6105,0x17D9,Standard icons: small,,ui_string_or_control
+6107,0x17DB,Reduce,,ui_string_or_control
+6108,0x17DC,Lock (no drag and drop),,ui_string_or_control
+6109,0x17DD,Change inactive tab color,,ui_string_or_control
+6110,0x17DE,Draw a colored bar on active tab,,ui_string_or_control
+6111,0x17DF,Show buttons on inactive tabs,,ui_string_or_control
+6112,0x17E0,Show close button,,ui_string_or_control
+6113,0x17E1,Double click to close document,,ui_string_or_control
+6114,0x17E2,Enable,,ui_string_or_control
+6115,0x17E3,Enable pin tab feature,,ui_string_or_control
+6117,0x17E5,Enable MRU behaviour,,ui_string_or_control
+6118,0x17E6,Hide,,ui_string_or_control
+6119,0x17E7,Multi-line,,ui_string_or_control
+6120,0x17E8,Vertical,,ui_string_or_control
+6121,0x17E9,Exit on close the last tab,,ui_string_or_control
+6122,0x17EA,&Hide (use Alt or F10 key to toggle),,ui_string_or_control
+6123,0x17EB,&Localization,,ui_string_or_control
+6125,0x17ED,Behavior,,ui_string_or_control
+6126,0x17EE,Look && feel,,ui_string_or_control
+6128,0x17F0,Alternate icons,,ui_string_or_control
+6129,0x17F1,Filled Fluent UI: small,,ui_string_or_control
+6130,0x17F2,Filled Fluent UI: large,,ui_string_or_control
+6131,0x17F3,Menu,,ui_string_or_control
+6132,0x17F4,Hide &right shortcuts ＋ ▼ ✕,,ui_string_or_control
+6133,0x17F5,Status Bar,,ui_string_or_control
+6134,0x17F6,Hi&de,,ui_string_or_control
+6135,0x17F7,Show only pinned button,,ui_string_or_control
+6136,0x17F8,Max. tab label length:,,ui_string_or_control
+6151,0x1807,Multi-instance settings *,,ui_string_or_control
+6152,0x1808,Open session in a new instance (and save session automatically on exit),,ui_string_or_control
+6153,0x1809,Always in multi-instance mode,,ui_string_or_control
+6154,0x180A,Default (mono-instance),,ui_string_or_control
+6155,0x180B,* The modification of this setting needs to restart Notepad++,,ui_string_or_control
+6161,0x1811,Word character list,,ui_string_or_control
+6162,0x1812,Use default Word character list as it is,,ui_string_or_control
+6163,0x1813,Add your character as part of word (don't choose it unless you know what you're doing),,ui_string_or_control
+6171,0x181B,Customize insert Date Time,,ui_string_or_control
+6172,0x181C,Custom format:,,ui_string_or_control
+6175,0x181F,Reverse default date time order (short && long formats),,ui_string_or_control
+6181,0x1825,Panel State and [-nosession] *,,ui_string_or_control
+6182,0x1826,Remember panel state (panel is open) in other instances (multi-instance mode) or when using command line parameter [-nosession],,ui_string_or_control
+6183,0x1827,Clipboard History,,ui_string_or_control
+6184,0x1828,Document List,,ui_string_or_control
+6185,0x1829,Character Panel,,ui_string_or_control
+6186,0x182A,Folder as Workspace,,ui_string_or_control
+6187,0x182B,Pro&ject Panels,,ui_string_or_control
+6188,0x182C,Document Map,,ui_string_or_control
+6189,0x182D,Function List,,ui_string_or_control
+6190,0x182E,Plugin Panels,,ui_string_or_control
+6201,0x1839,Fold Margin Style,,ui_string_or_control
+6202,0x183A,Simple,,ui_string_or_control
+6203,0x183B,Arrow,,ui_string_or_control
+6204,0x183C,Circle tree,,ui_string_or_control
+6205,0x183D,Box tree,,ui_string_or_control
+6206,0x183E,Display,,ui_string_or_control
+6207,0x183F,Display bookmark,,ui_string_or_control
+6208,0x1840,Padding,,ui_string_or_control
+6209,0x1841,Left,,ui_string_or_control
+6210,0x1842,Right,,ui_string_or_control
+6211,0x1843,Vertical Edge Settings,,ui_string_or_control
+6212,0x1844,Distraction Free,,ui_string_or_control
+6213,0x1845,Background mode,,ui_string_or_control
+6214,0x1846,Enable Copy/Cut Line without selection,,ui_string_or_control
+6215,0x1847,Enable smooth font,,ui_string_or_control
+6216,0x1848,Caret Settings,,ui_string_or_control
+6217,0x1849,Width:,,ui_string_or_control
+6219,0x184B,Blink rate:,,ui_string_or_control
+6221,0x184D,F,,ui_string_or_control
+6222,0x184E,S,,ui_string_or_control
+6223,0x184F,Show in the margin,,ui_string_or_control
+6225,0x1851,Apply custom color to selected text foreground,,ui_string_or_control
+6226,0x1852,None,,ui_string_or_control
+6227,0x1853,Line Wrap,,ui_string_or_control
+6228,0x1854,Default,,ui_string_or_control
+6229,0x1855,Aligned,,ui_string_or_control
+6230,0x1856,Indent,,ui_string_or_control
+6231,0x1857,Border Width,,ui_string_or_control
+6234,0x185A,Disable advanced scrolling feature due to touchpad issue,,ui_string_or_control
+6235,0x185B,No edge,,ui_string_or_control
+6236,0x185C,Enable scrolling beyond last line,,ui_string_or_control
+6239,0x185F,Keep selection when right-click outside of selection,,ui_string_or_control
+6245,0x1865,Enable virtual space,,ui_string_or_control
+6246,0x1866,Make current level folding/unfolding commands toggleable,,ui_string_or_control
+6247,0x1867,EOL (CRLF),,ui_string_or_control
+6248,0x1868,Default,,ui_string_or_control
+6249,0x1869,Plain Text,,ui_string_or_control
+6250,0x186A,Custom Color,,ui_string_or_control
+6251,0x186B,Delimiter selection settings (Ctrl + Mouse double click),,ui_string_or_control
+6252,0x186C,Open,,ui_string_or_control
+6254,0x186E,Abbreviation,,ui_string_or_control
+6255,0x186F,Close,,ui_string_or_control
+6256,0x1870,Allow on several lines,,ui_string_or_control
+6258,0x1872,"Apply Appearance settings to C0, C1 && Unicode EOL",,ui_string_or_control
+6259,0x1873,Prevent control character (C0 code) typing into document,,ui_string_or_control
+6260,0x1874,Appearance,,ui_string_or_control
+6262,0x1876,Settings on cloud,,ui_string_or_control
+6263,0x1877,No Cloud,,ui_string_or_control
+6264,0x1878,URI customized schemes:,,ui_string_or_control
+6266,0x187A,Disable selected text drag-and-drop,,ui_string_or_control
+6267,0x187B,Set your cloud location path here:,,ui_string_or_control
+6271,0x187F,"Search Engine (for command ""Search on Internet"")",,ui_string_or_control
+6272,0x1880,DuckDuckGo,,ui_string_or_control
+6273,0x1881,Google,,ui_string_or_control
+6274,0x1882,Bing,,ui_string_or_control
+6275,0x1883,Yahoo!,,ui_string_or_control
+6276,0x1884,Set your search engine here:,,ui_string_or_control
+6278,0x1886,Example: https://www.google.com/search?q=$(CURRENT_WORD),,ui_string_or_control
+6291,0x1893,Line Number,,ui_string_or_control
+6292,0x1894,Dynamic width,,ui_string_or_control
+6293,0x1895,Constant width,,ui_string_or_control
+6295,0x1897,Change History,,ui_string_or_control
+6296,0x1898,Show in the text,,ui_string_or_control
+6301,0x189D,Indent Settings,,ui_string_or_control
+6302,0x189E,Space character(s),,ui_string_or_control
+6303,0x189F,Indent size:,,ui_string_or_control
+6304,0x18A0,Recent Files History,,ui_string_or_control
+6305,0x18A1,Don't check at launch time,,ui_string_or_control
+6306,0x18A2,Max. number of entries:,,ui_string_or_control
+6308,0x18A4,system tray,,ui_string_or_control
+6309,0x18A5,Remember current session for next launch,,ui_string_or_control
+6310,0x18A6,Indent using:,,ui_string_or_control
+6311,0x18A7,Tab character,,ui_string_or_control
+6312,0x18A8,File Status Auto-Detection,,ui_string_or_control
+6313,0x18A9,Update silently,,ui_string_or_control
+6315,0x18AB,None,,ui_string_or_control
+6316,0x18AC,Simple backup,,ui_string_or_control
+6317,0x18AD,Verbose backup,,ui_string_or_control
+6318,0x18AE,Clickable Link Settings,,ui_string_or_control
+6319,0x18AF,Enable,,ui_string_or_control
+6320,0x18B0,No underline,,ui_string_or_control
+6322,0x18B2,Session file ext.:,,ui_string_or_control
+6324,0x18B4,Document Switcher (Ctrl+TAB),,ui_string_or_control
+6325,0x18B5,Scroll to the last line after update,,ui_string_or_control
+6326,0x18B6,Enable,,ui_string_or_control
+6327,0x18B7,Enable,,ui_string_or_control
+6328,0x18B8,Highlight tag attributes,,ui_string_or_control
+6329,0x18B9,Highlight Matching Tags,,ui_string_or_control
+6330,0x18BA,Highlight comment/php/asp zone,,ui_string_or_control
+6331,0x18BB,Show only filename in title bar,,ui_string_or_control
+6332,0x18BC,Match case,,ui_string_or_control
+6333,0x18BD,Smart Highlighting,,ui_string_or_control
+6334,0x18BE,Autodetect character encoding,,ui_string_or_control
+6335,0x18BF,Treat backslash as escape character for SQL,,ui_string_or_control
+6337,0x18C1,Workspace file ext.:,,ui_string_or_control
+6338,0x18C2,Match whole word only,,ui_string_or_control
+6339,0x18C3,Use Find dialog settings,,ui_string_or_control
+6340,0x18C4,Highlight another view,,ui_string_or_control
+6344,0x18C8,Document Peeker,,ui_string_or_control
+6345,0x18C9,Peek on tab,,ui_string_or_control
+6346,0x18CA,Peek on document map,,ui_string_or_control
+6350,0x18CE,Enable fullbox mode,,ui_string_or_control
+6351,0x18CF,Style All Occurrences of Token,,ui_string_or_control
+6352,0x18D0,Match case,,ui_string_or_control
+6353,0x18D1,Match whole word only,,ui_string_or_control
+6354,0x18D2,Matching,,ui_string_or_control
+6360,0x18D8,Mute all sounds,,ui_string_or_control
+6361,0x18D9,Enable Save All confirm dialog,,ui_string_or_control
+6363,0x18DB,rendering mode,,ui_string_or_control
+6365,0x18DD,Auto-updater:,,ui_string_or_control
+6366,0x18DE,Allow loading symlinks in Folder as Workspace panel,,ui_string_or_control
+6401,0x1901,Format (Line ending),,ui_string_or_control
+6402,0x1902,Windows (CR LF),,ui_string_or_control
+6403,0x1903,Unix (LF),,ui_string_or_control
+6404,0x1904,Macintosh (CR),,ui_string_or_control
+6405,0x1905,Encoding,,ui_string_or_control
+6406,0x1906,ANSI,,ui_string_or_control
+6407,0x1907,UTF-8,,ui_string_or_control
+6408,0x1908,UTF-8 with BOM,,ui_string_or_control
+6409,0x1909,UTF-16 Big Endian with BOM,,ui_string_or_control
+6410,0x190A,UTF-16 Little Endian with BOM,,ui_string_or_control
+6411,0x190B,Default language:,,ui_string_or_control
+6413,0x190D,Default Open/Save file Directory,,ui_string_or_control
+6414,0x190E,Follow current document,,ui_string_or_control
+6415,0x190F,Remember last used directory,,ui_string_or_control
+6419,0x1913,New Document,,ui_string_or_control
+6420,0x1914,Apply to opened ANSI files,,ui_string_or_control
+6424,0x1918,In Submenu,,ui_string_or_control
+6425,0x1919,Only File Name,,ui_string_or_control
+6426,0x191A,Full File Name Path,,ui_string_or_control
+6427,0x191B,Customize Maximum Length:,,ui_string_or_control
+6429,0x191D,Display,,ui_string_or_control
+6431,0x191F,Open all files of folder instead of launching Folder as Workspace on folder dropping,,ui_string_or_control
+6432,0x1920,Always open a new document in addition at startup,,ui_string_or_control
+6433,0x1921,Use the first line of document as untitled tab name,,ui_string_or_control
+6505,0x1969,Available items,,ui_string_or_control
+6506,0x196A,Disabled items,,ui_string_or_control
+6507,0x196B,Make language menu compact,,ui_string_or_control
+6508,0x196C,Language Menu,,ui_string_or_control
+6510,0x196E,Use default value,,ui_string_or_control
+6512,0x1970,Backspace key unindents instead of removing single space,,ui_string_or_control
+6521,0x1979,Multi-Editing,,ui_string_or_control
+6522,0x197A,Enable Multi-Editing (Ctrl+Mouse click/selection),,ui_string_or_control
+6523,0x197B,Enable Column Selection to Multi-Editing,,ui_string_or_control
+6601,0x19C9,Print line n&umber,,ui_string_or_control
+6602,0x19CA,Color Options,,ui_string_or_control
+6603,0x19CB,W&YSIWYG,,ui_string_or_control
+6604,0x19CC,I&nvert,,ui_string_or_control
+6605,0x19CD,Black on &white,,ui_string_or_control
+6606,0x19CE,No bac&kground color,,ui_string_or_control
+6607,0x19CF,Margin Settings (Unit:mm),,ui_string_or_control
+6612,0x19D4,&Left,,ui_string_or_control
+6613,0x19D5,&Top,,ui_string_or_control
+6614,0x19D6,&Right,,ui_string_or_control
+6615,0x19D7,Botto&m,,ui_string_or_control
+6616,0x19D8,Print formfeed a&s page break,,ui_string_or_control
+6651,0x19FB,Current Line Indicator,,ui_string_or_control
+6652,0x19FC,None,,ui_string_or_control
+6653,0x19FD,Highlight Background,,ui_string_or_control
+6654,0x19FE,Frame,,ui_string_or_control
+6655,0x19FF,Width:,,ui_string_or_control
+6706,0x1A32,&Bold,,ui_string_or_control
+6707,0x1A33,&Italic,,ui_string_or_control
+6708,0x1A34,Header,,ui_string_or_control
+6709,0x1A35,L&eft part,,ui_string_or_control
+6710,0x1A36,&Middle part,,ui_string_or_control
+6711,0x1A37,Ri&ght part,,ui_string_or_control
+6717,0x1A3D,Bol&d,,ui_string_or_control
+6718,0x1A3E,Itali&c,,ui_string_or_control
+6719,0x1A3F,Footer,,ui_string_or_control
+6720,0x1A40,Le&ft part,,ui_string_or_control
+6721,0x1A41,Middle &part,,ui_string_or_control
+6722,0x1A42,Rig&ht part,,ui_string_or_control
+6723,0x1A43,&Add,,ui_string_or_control
+6725,0x1A45,&Variable:,,ui_string_or_control
+6727,0x1A47,Here display your variable settings,,ui_string_or_control
+6728,0x1A48,Header and Footer,,ui_string_or_control
+6801,0x1A91,Backup on save,,ui_string_or_control
+6803,0x1A93,Directory:,,ui_string_or_control
+6804,0x1A94,Custom Backup Directory,,ui_string_or_control
+6807,0x1A97,Auto-Completion,,ui_string_or_control
+6808,0x1A98,Enable auto-completion on each input,,ui_string_or_control
+6809,0x1A99,Function completion,,ui_string_or_control
+6810,0x1A9A,Word completion,,ui_string_or_control
+6811,0x1A9B,From,,ui_string_or_control
+6813,0x1A9D,th character,,ui_string_or_control
+6815,0x1A9F,Function parameters hint on input,,ui_string_or_control
+6816,0x1AA0,Function and word completion,,ui_string_or_control
+6817,0x1AA1,Session snapshot and periodic backup,,ui_string_or_control
+6818,0x1AA2,Enable session snapshot and periodic backup,,ui_string_or_control
+6819,0x1AA3,Trigger backup on modification in every,,ui_string_or_control
+6821,0x1AA5,seconds,,ui_string_or_control
+6822,0x1AA6,Backup path:,,ui_string_or_control
+6824,0x1AA8,Ignore numbers,,ui_string_or_control
+6825,0x1AA9,Remember inaccessible files from past session,,ui_string_or_control
+6851,0x1AC3,Auto-Insert,,ui_string_or_control
+6857,0x1AC9, html/xml close tag,,ui_string_or_control
+6858,0x1ACA,Open,,ui_string_or_control
+6859,0x1ACB,Close,,ui_string_or_control
+6860,0x1ACC,Matched pair 1:,,ui_string_or_control
+6863,0x1ACF,Matched pair 2:,,ui_string_or_control
+6866,0x1AD2,Matched pair 3:,,ui_string_or_control
+6869,0x1AD5,Insert Selection,,ui_string_or_control
+6870,0x1AD6,TAB,,ui_string_or_control
+6871,0x1AD7,ENTER,,ui_string_or_control
+6872,0x1AD8,Make auto-completion list brief,,ui_string_or_control
+6902,0x1AF6,Use monospaced font in Find dialog (Need to restart Notepad++),,ui_string_or_control
+6903,0x1AF7,Find dialog remains open after search that outputs to results window,,ui_string_or_control
+6906,0x1AFA,Search Result window: show only one entry per found line if possible,,ui_string_or_control
+6907,0x1AFB,When Find Dialog is Invoked,,ui_string_or_control
+6908,0x1AFC,Fill Find Field with Selected Text,,ui_string_or_control
+6909,0x1AFD,Select Word Under Caret when Nothing Selected,,ui_string_or_control
+6910,0x1AFE,"Minimum Size for Auto-Checking ""In selection"":",,ui_string_or_control
+6913,0x1B01,Fill Find in Files Directory Field Based On Active Document,,ui_string_or_control
+6916,0x1B04,: Max Characters to Auto-Fill Find Field from Selection,,ui_string_or_control
+6917,0x1B05,Find in Files: Prefer on‑disk file content over open buffers,,ui_string_or_control
+7002,0x1B5A,&Save,,ui_string_or_control
+7003,0x1B5B,&Close window(s),,ui_string_or_control
+7004,0x1B5C,Sort &tabs,,ui_string_or_control
+7102,0x1BBE,Black,,ui_string_or_control
+7103,0x1BBF,Red,,ui_string_or_control
+7104,0x1BC0,Green,,ui_string_or_control
+7105,0x1BC1,Blue,,ui_string_or_control
+7107,0x1BC3,Purple,,ui_string_or_control
+7108,0x1BC4,Cyan,,ui_string_or_control
+7109,0x1BC5,Olive,,ui_string_or_control
+7115,0x1BCB,Customized,,ui_string_or_control
+7116,0x1BCC,Content background,,ui_string_or_control
+7117,0x1BCD,Hot track item,,ui_string_or_control
+7118,0x1BCE,Control background,,ui_string_or_control
+7119,0x1BCF,Dialog background,,ui_string_or_control
+7120,0x1BD0,Error,,ui_string_or_control
+7121,0x1BD1,Text,,ui_string_or_control
+7122,0x1BD2,Darker text,,ui_string_or_control
+7123,0x1BD3,Disabled text,,ui_string_or_control
+7124,0x1BD4,Edge,,ui_string_or_control
+7125,0x1BD5,Link,,ui_string_or_control
+7126,0x1BD6,Edge highlight,,ui_string_or_control
+7127,0x1BD7,Edge disabled,,ui_string_or_control
+7130,0x1BDA,Reset,,ui_string_or_control
+7131,0x1BDB,Light mode,,ui_string_or_control
+7132,0x1BDC,Dark mode,,ui_string_or_control
+7133,0x1BDD,Follow Windows,,ui_string_or_control
+7135,0x1BDF,Tones,,ui_string_or_control
+7141,0x1BE5,Large File Restriction,,ui_string_or_control
+7143,0x1BE7,Enable Large File Restriction (no syntax highlighting),,ui_string_or_control
+7144,0x1BE8,Define Large File Size:,,ui_string_or_control
+7146,0x1BEA,MB   (1 - 2046),,ui_string_or_control
+7147,0x1BEB,Allow Brace Match,,ui_string_or_control
+7148,0x1BEC,Allow Auto-Completion,,ui_string_or_control
+7149,0x1BED,Allow Smart Highlighting,,ui_string_or_control
+7150,0x1BEE,Deactivate Word Wrap globally,,ui_string_or_control
+7151,0x1BEF,Allow URL Clickable Link,,ui_string_or_control
+7152,0x1BF0,Suppress warning when opening ≥2GB files,,ui_string_or_control
+7161,0x1BF9,Auto-indent,,ui_string_or_control
+7162,0x1BFA,None,,ui_string_or_control
+7163,0x1BFB,Basic,,ui_string_or_control
+7164,0x1BFC,Advanced,,ui_string_or_control
+7165,0x1BFD,Dialog Font (Need to restart Notepad++),,ui_string_or_control
+7166,0x1BFE,&Size:,,ui_string_or_control
+7168,0x1C00,Name:,,ui_string_or_control
+8001,0x1F41,Run,,ui_string_or_control
+8002,0x1F42,Run until the &end of file,,ui_string_or_control
+8005,0x1F45,times,,ui_string_or_control
+8006,0x1F46,Macro to run,,ui_string_or_control
+10001,0x2711,&Move to Other View,IDM_VIEW_GOTO_ANOTHER_VIEW,command
+10002,0x2712,&Clone to Other View,IDM_VIEW_CLONE_TO_ANOTHER_VIEW,command
+10003,0x2713,Mo&ve to New Instance,IDM_VIEW_GOTO_NEW_INSTANCE,command
+10004,0x2714,&Open in New Instance,IDM_VIEW_LOAD_IN_NEW_INSTANCE,command
+10005,0x2715,Move to Start,IDM_VIEW_GOTO_START,command
+10006,0x2716,Move to End,IDM_VIEW_GOTO_END,command
+11001,0x2AF9,&Windows...,IDM_WINDOW_WINDOWS,command
+11002,0x2AFA,Sort by Name A to Z,IDM_WINDOW_SORT_FN_ASC,command
+11003,0x2AFB,Sort by Name Z to A,IDM_WINDOW_SORT_FN_DSC,command
+11004,0x2AFC,Sort by Path A to Z,IDM_WINDOW_SORT_FP_ASC,command
+11005,0x2AFD,Sort by Path Z to A,IDM_WINDOW_SORT_FP_DSC,command
+11006,0x2AFE,Sort by Type A to Z,IDM_WINDOW_SORT_FT_ASC,command
+11007,0x2AFF,Sort by Type Z to A,IDM_WINDOW_SORT_FT_DSC,command
+11008,0x2B00,Sort by Content Length Ascending,IDM_WINDOW_SORT_FS_ASC,command
+11009,0x2B01,Sort by Content Length Descending,IDM_WINDOW_SORT_FS_DSC,command
+11010,0x2B02,Modified Time Ascending,IDM_WINDOW_SORT_FD_ASC,command
+11011,0x2B03,Modified Time Descending,IDM_WINDOW_SORT_FD_DSC,command
+20001,0x4E21,Dock,,ui_string_or_control
+20002,0x4E22,Rename,,ui_string_or_control
+20003,0x4E23,Create new...,,ui_string_or_control
+20004,0x4E24,Remove,,ui_string_or_control
+20005,0x4E25,Save As...,,ui_string_or_control
+20007,0x4E27,User language,,ui_string_or_control
+20009,0x4E29,Ext.:,,ui_string_or_control
+20011,0x4E2B,Transparency,,ui_string_or_control
+20012,0x4E2C,Ignore case,,ui_string_or_control
+20015,0x4E2F,Import...,,ui_string_or_control
+20016,0x4E30,Export...,,ui_string_or_control
+20017,0x4E31,Undock,,ui_string_or_control
+21101,0x526D,Default style,,ui_string_or_control
+21102,0x526E,Styler,,ui_string_or_control
+21103,0x526F,User Defined Languages online help,,ui_string_or_control
+21105,0x5271,Documentation,,ui_string_or_control
+21106,0x5272,Fold &compact (fold empty lines too),,ui_string_or_control
+21220,0x52E4,Folding in code 1 style,,ui_string_or_control
+21224,0x52E8,Open:,,ui_string_or_control
+21225,0x52E9,Middle:,,ui_string_or_control
+21226,0x52EA,Close:,,ui_string_or_control
+21227,0x52EB,Styler,,ui_string_or_control
+21320,0x5348,Folding in code 2 style (separators needed),,ui_string_or_control
+21324,0x534C,Open:,,ui_string_or_control
+21325,0x534D,Middle:,,ui_string_or_control
+21326,0x534E,Close:,,ui_string_or_control
+21327,0x534F,Styler,,ui_string_or_control
+21420,0x53AC,Folding in comment style,,ui_string_or_control
+21424,0x53B0,Open:,,ui_string_or_control
+21425,0x53B1,Middle:,,ui_string_or_control
+21426,0x53B2,Close:,,ui_string_or_control
+21427,0x53B3,Styler,,ui_string_or_control
+22101,0x5655,1st Group,,ui_string_or_control
+22121,0x5669,Prefix mode,,ui_string_or_control
+22122,0x566A,Styler,,ui_string_or_control
+22201,0x56B9,2nd Group,,ui_string_or_control
+22221,0x56CD,Prefix mode,,ui_string_or_control
+22222,0x56CE,Styler,,ui_string_or_control
+22301,0x571D,3rd Group,,ui_string_or_control
+22321,0x5731,Prefix mode,,ui_string_or_control
+22322,0x5732,Styler,,ui_string_or_control
+22401,0x5781,4th Group,,ui_string_or_control
+22421,0x5795,Prefix mode,,ui_string_or_control
+22422,0x5796,Styler,,ui_string_or_control
+22451,0x57B3,5th Group,,ui_string_or_control
+22471,0x57C7,Prefix mode,,ui_string_or_control
+22472,0x57C8,Styler,,ui_string_or_control
+22501,0x57E5,6th Group,,ui_string_or_control
+22521,0x57F9,Prefix mode,,ui_string_or_control
+22522,0x57FA,Styler,,ui_string_or_control
+22551,0x5817,7th Group,,ui_string_or_control
+22571,0x582B,Prefix mode,,ui_string_or_control
+22572,0x582C,Styler,,ui_string_or_control
+22601,0x5849,8th Group,,ui_string_or_control
+22621,0x585D,Prefix mode,,ui_string_or_control
+22622,0x585E,Styler,,ui_string_or_control
+23001,0x59D9,Allow folding of comments,,ui_string_or_control
+23003,0x59DB,Line comment position,,ui_string_or_control
+23004,0x59DC,Allow anywhere,,ui_string_or_control
+23005,0x59DD,Force at beginning of line,,ui_string_or_control
+23006,0x59DE,Allow preceding whitespace,,ui_string_or_control
+23101,0x5A3D,Comment style,,ui_string_or_control
+23122,0x5A52,Open,,ui_string_or_control
+23123,0x5A53,Close,,ui_string_or_control
+23124,0x5A54,Styler,,ui_string_or_control
+23201,0x5AA1,Number style,,ui_string_or_control
+23220,0x5AB4,Styler,,ui_string_or_control
+23230,0x5ABE,Prefix 1,,ui_string_or_control
+23232,0x5AC0,Prefix 2,,ui_string_or_control
+23234,0x5AC2,Extras 1,,ui_string_or_control
+23236,0x5AC4,Extras 2,,ui_string_or_control
+23238,0x5AC6,Suffix 1,,ui_string_or_control
+23240,0x5AC8,Suffix 2,,ui_string_or_control
+23242,0x5ACA,Range:,,ui_string_or_control
+23244,0x5ACC,Decimal separator,,ui_string_or_control
+23245,0x5ACD,Dot,,ui_string_or_control
+23246,0x5ACE,Comma,,ui_string_or_control
+23247,0x5ACF,Both,,ui_string_or_control
+23301,0x5B05,Comment line style,,ui_string_or_control
+23323,0x5B1B,Open,,ui_string_or_control
+23324,0x5B1C,Continue character,,ui_string_or_control
+23325,0x5B1D,Close,,ui_string_or_control
+23326,0x5B1E,Styler,,ui_string_or_control
+24101,0x5E25,Operators style,,ui_string_or_control
+24113,0x5E31,Styler,,ui_string_or_control
+24116,0x5E34,Operators 1,,ui_string_or_control
+24117,0x5E35,Operators 2 (separators required),,ui_string_or_control
+24201,0x5E89,Delimiter 1 style,,ui_string_or_control
+24220,0x5E9C,Open:,,ui_string_or_control
+24221,0x5E9D,Escape:,,ui_string_or_control
+24222,0x5E9E,Close:,,ui_string_or_control
+24223,0x5E9F,Styler,,ui_string_or_control
+24301,0x5EED,Delimiter 2 style,,ui_string_or_control
+24320,0x5F00,Open:,,ui_string_or_control
+24321,0x5F01,Escape:,,ui_string_or_control
+24322,0x5F02,Close:,,ui_string_or_control
+24323,0x5F03,Styler,,ui_string_or_control
+24401,0x5F51,Delimiter 3 style,,ui_string_or_control
+24420,0x5F64,Open:,,ui_string_or_control
+24421,0x5F65,Escape:,,ui_string_or_control
+24422,0x5F66,Close:,,ui_string_or_control
+24423,0x5F67,Styler,,ui_string_or_control
+24451,0x5F83,Delimiter 4 style,,ui_string_or_control
+24470,0x5F96,Open:,,ui_string_or_control
+24471,0x5F97,Escape:,,ui_string_or_control
+24472,0x5F98,Close:,,ui_string_or_control
+24473,0x5F99,Styler,,ui_string_or_control
+24501,0x5FB5,Delimiter 5 style,,ui_string_or_control
+24520,0x5FC8,Open:,,ui_string_or_control
+24521,0x5FC9,Escape:,,ui_string_or_control
+24522,0x5FCA,Close:,,ui_string_or_control
+24523,0x5FCB,Styler,,ui_string_or_control
+24551,0x5FE7,Delimiter 6 style,,ui_string_or_control
+24570,0x5FFA,Open:,,ui_string_or_control
+24571,0x5FFB,Escape:,,ui_string_or_control
+24572,0x5FFC,Close:,,ui_string_or_control
+24573,0x5FFD,Styler,,ui_string_or_control
+24601,0x6019,Delimiter 7 style,,ui_string_or_control
+24620,0x602C,Open:,,ui_string_or_control
+24621,0x602D,Escape:,,ui_string_or_control
+24622,0x602E,Close:,,ui_string_or_control
+24623,0x602F,Styler,,ui_string_or_control
+24651,0x604B,Delimiter 8 style,,ui_string_or_control
+24670,0x605E,Open:,,ui_string_or_control
+24671,0x605F,Escape:,,ui_string_or_control
+24672,0x6060,Close:,,ui_string_or_control
+24673,0x6061,Styler,,ui_string_or_control
+25001,0x61A9,Bold,,ui_string_or_control
+25002,0x61AA,Italic,,ui_string_or_control
+25003,0x61AB,Underline,,ui_string_or_control
+25006,0x61AE,Foreground color,,ui_string_or_control
+25007,0x61AF,Background color,,ui_string_or_control
+25008,0x61B0,Delimiter 1,,ui_string_or_control
+25009,0x61B1,Delimiter 2,,ui_string_or_control
+25010,0x61B2,Delimiter 3,,ui_string_or_control
+25011,0x61B3,Delimiter 4,,ui_string_or_control
+25012,0x61B4,Delimiter 5,,ui_string_or_control
+25013,0x61B5,Delimiter 6,,ui_string_or_control
+25014,0x61B6,Delimiter 7,,ui_string_or_control
+25015,0x61B7,Delimiter 8,,ui_string_or_control
+25016,0x61B8,Comment,,ui_string_or_control
+25017,0x61B9,Comment line,,ui_string_or_control
+25018,0x61BA,Keyword 1,,ui_string_or_control
+25019,0x61BB,Keyword 2,,ui_string_or_control
+25020,0x61BC,Keyword 3,,ui_string_or_control
+25021,0x61BD,Keyword 4,,ui_string_or_control
+25022,0x61BE,Keyword 5,,ui_string_or_control
+25023,0x61BF,Keyword 6,,ui_string_or_control
+25024,0x61C0,Keyword 7,,ui_string_or_control
+25025,0x61C1,Keyword 8,,ui_string_or_control
+25026,0x61C2,Operator 1,,ui_string_or_control
+25027,0x61C3,Operator 2,,ui_string_or_control
+25028,0x61C4,Numbers,,ui_string_or_control
+25029,0x61C5,Nesting,,ui_string_or_control
+25030,0x61C6,Font options,,ui_string_or_control
+25031,0x61C7,Name:,,ui_string_or_control
+25032,0x61C8,Size:,,ui_string_or_control
+25033,0x61C9,Transparent,,ui_string_or_control
+25034,0x61CA,Transparent,,ui_string_or_control
+41001,0xA029,&New,IDM_FILE_NEW,command
+41002,0xA02A,&Open...,IDM_FILE_OPEN,command
+41003,0xA02B,&Close,IDM_FILE_CLOSE,command
+41004,0xA02C,Clos&e All,IDM_FILE_CLOSEALL,command
+41005,0xA02D,Close All BUT Current Document,IDM_FILE_CLOSEALL_BUT_CURRENT,command
+41006,0xA02E,&Save,IDM_FILE_SAVE,command
+41007,0xA02F,Sav&e All,IDM_FILE_SAVEALL,command
+41008,0xA030,Save &As...,IDM_FILE_SAVEAS,command
+41009,0xA031,Close All to the Left,IDM_FILE_CLOSEALL_TOLEFT,command
+41010,0xA032,&Print...,IDM_FILE_PRINT,command
+41011,0xA033,E&xit,IDM_FILE_EXIT,command
+41012,0xA034,Load Sess&ion...,IDM_FILE_LOADSESSION,command
+41013,0xA035,Save Sess&ion...,IDM_FILE_SAVESESSION,command
+41014,0xA036,Re&load from Disk,IDM_FILE_RELOAD,command
+41015,0xA037,Save a Cop&y As...,IDM_FILE_SAVECOPYAS,command
+41016,0xA038,Move to Recycle &Bin,IDM_FILE_DELETE,command
+41017,0xA039,&Rename...,IDM_FILE_RENAME,command
+41018,0xA03A,Close All to the Right,IDM_FILE_CLOSEALL_TORIGHT,command
+41019,0xA03B,Open containing folder in Explorer,IDM_FILE_OPEN_FOLDER,command
+41020,0xA03C,Open containing folder in Command Prompt,IDM_FILE_OPEN_CMD,command
+41021,0xA03D,Restore Recent Closed File,IDM_FILE_RESTORELASTCLOSEDFILE,command
+41022,0xA03E,Open Folder as &Workspace...,IDM_FILE_OPENFOLDERASWORKSPACE,command
+41023,0xA03F,Open in &Default Viewer,IDM_FILE_OPEN_DEFAULT_VIEWER,command
+41024,0xA040,Close All Unchanged,IDM_FILE_CLOSEALL_UNCHANGED,command
+41025,0xA041,Open Containing Folder as Workspace,IDM_FILE_CONTAININGFOLDERASWORKSPACE,command
+41026,0xA042,Close All BUT Pinned Documents,IDM_FILE_CLOSEALL_BUT_PINNED,command
+41027,0xA043,Open containing folder in PowerShell,IDM_FILEMENU_LASTONE;IDM_FILE_OPEN_POWERSHELL,command
+42001,0xA411,Cu&t,IDM_EDIT_CUT,command
+42002,0xA412,&Copy,IDM_EDIT_COPY,command
+42003,0xA413,&Undo,IDM_EDIT_UNDO,command
+42004,0xA414,&Redo,IDM_EDIT_REDO,command
+42005,0xA415,&Paste,IDM_EDIT_PASTE,command
+42006,0xA416,&Delete,IDM_EDIT_DELETE,command
+42007,0xA417,&Select All,IDM_EDIT_SELECTALL,command
+42008,0xA418,Increase Line Indent,IDM_EDIT_INS_TAB,command
+42009,0xA419,Decrease Line Indent,IDM_EDIT_RMV_TAB,command
+42010,0xA41A,Duplicate Current Line,IDM_EDIT_DUP_LINE,command
+42012,0xA41C,Split Lines,IDM_EDIT_SPLIT_LINES,command
+42013,0xA41D,Join Lines,IDM_EDIT_JOIN_LINES,command
+42014,0xA41E,Move Up Current Line,IDM_EDIT_LINE_UP,command
+42015,0xA41F,Move Down Current Line,IDM_EDIT_LINE_DOWN,command
+42016,0xA420,&UPPERCASE,IDM_EDIT_UPPERCASE,command
+42017,0xA421,&lowercase,IDM_EDIT_LOWERCASE,command
+42018,0xA422,Start Re&cording,IDM_MACRO_STARTRECORDINGMACRO,command
+42019,0xA423,S&top Recording,IDM_MACRO_STOPRECORDINGMACRO,command
+42020,0xA424,Begin/End &Select,IDM_EDIT_BEGINENDSELECT,command
+42021,0xA425,&Playback,IDM_MACRO_PLAYBACKRECORDEDMACRO,command
+42022,0xA426,Toggle Single Line Comment,IDM_EDIT_BLOCK_COMMENT,command
+42023,0xA427,Block Comment,IDM_EDIT_STREAM_COMMENT,command
+42024,0xA428,Trim Trailing Space,IDM_EDIT_TRIMTRAILING,command
+42025,0xA429,&Save Currently Recorded Macro...,IDM_MACRO_SAVECURRENTMACRO,command
+42026,0xA42A,T&ext Direction RTL,IDM_EDIT_RTL,command
+42027,0xA42B,Te&xt Direction LTR,IDM_EDIT_LTR,command
+42028,0xA42C,Read-Only on Current Document,IDM_EDIT_TOGGLEREADONLY,command
+42029,0xA42D,Copy Current File Path,IDM_EDIT_FULLPATHTOCLIP,command
+42030,0xA42E,Copy Current Filename,IDM_EDIT_FILENAMETOCLIP,command
+42031,0xA42F,Copy Current Dir. Path,IDM_EDIT_CURRENTDIRTOCLIP,command
+42032,0xA430,&Run a Macro Multiple Times...,IDM_MACRO_RUNMULTIMACRODLG,command
+42033,0xA431,Read-Only Attribute in Windows,IDM_EDIT_TOGGLESYSTEMREADONLY,command
+42034,0xA432,Colum&n Editor...,IDM_EDIT_COLUMNMODE,command
+42035,0xA433,Single Line Comment,IDM_EDIT_BLOCK_COMMENT_SET,command
+42036,0xA434,Single Line Uncomment,IDM_EDIT_BLOCK_UNCOMMENT,command
+42037,0xA435,Column Mode...,IDM_EDIT_COLUMNMODETIP,command
+42038,0xA436,Paste HTML Content,IDM_EDIT_PASTE_AS_HTML,command
+42039,0xA437,Paste RTF Content,IDM_EDIT_PASTE_AS_RTF,command
+42040,0xA438,Open All Recent Files,IDM_OPEN_ALL_RECENT_FILE,command
+42041,0xA439,Empty Recent Files List,IDM_CLEAN_RECENT_FILE_LIST,command
+42042,0xA43A,Trim Leading Space,IDM_EDIT_TRIMLINEHEAD,command
+42043,0xA43B,Trim Leading and Trailing Space,IDM_EDIT_TRIM_BOTH,command
+42044,0xA43C,EOL to Space,IDM_EDIT_EOL2WS,command
+42045,0xA43D,Trim both and EOL to Space,IDM_EDIT_TRIMALL,command
+42046,0xA43E,TAB to Space,IDM_EDIT_TAB2SW,command
+42047,0xA43F,Block Uncomment,IDM_EDIT_STREAM_UNCOMMENT,command
+42048,0xA440,Copy Binary Content,IDM_EDIT_COPY_BINARY,command
+42049,0xA441,Cut Binary Content,IDM_EDIT_CUT_BINARY,command
+42050,0xA442,Paste Binary Content,IDM_EDIT_PASTE_BINARY,command
+42051,0xA443,Character &Panel,IDM_EDIT_CHAR_PANEL,command
+42052,0xA444,Clipboard &History,IDM_EDIT_CLIPBOARDHISTORY_PANEL,command
+42053,0xA445,Space to TAB (Leading),IDM_EDIT_SW2TAB_LEADING,command
+42054,0xA446,Space to TAB (All),IDM_EDIT_SW2TAB_ALL,command
+42055,0xA447,Remove Empty Lines,IDM_EDIT_REMOVEEMPTYLINES,command
+42056,0xA448,Remove Empty Lines (Containing Blank characters),IDM_EDIT_REMOVEEMPTYLINESWITHBLANK,command
+42057,0xA449,Insert Blank Line Above Current,IDM_EDIT_BLANKLINEABOVECURRENT,command
+42058,0xA44A,Insert Blank Line Below Current,IDM_EDIT_BLANKLINEBELOWCURRENT,command
+42059,0xA44B,Sort Lines Lexicographically Ascending,IDM_EDIT_SORTLINES_LEXICOGRAPHIC_ASCENDING,command
+42060,0xA44C,Sort Lines Lexicographically Descending,IDM_EDIT_SORTLINES_LEXICOGRAPHIC_DESCENDING,command
+42061,0xA44D,Sort Lines As Integers Ascending,IDM_EDIT_SORTLINES_INTEGER_ASCENDING,command
+42062,0xA44E,Sort Lines As Integers Descending,IDM_EDIT_SORTLINES_INTEGER_DESCENDING,command
+42063,0xA44F,Sort Lines As Decimals (Comma) Ascending,IDM_EDIT_SORTLINES_DECIMALCOMMA_ASCENDING,command
+42064,0xA450,Sort Lines As Decimals (Comma) Descending,IDM_EDIT_SORTLINES_DECIMALCOMMA_DESCENDING,command
+42065,0xA451,Sort Lines As Decimals (Dot) Ascending,IDM_EDIT_SORTLINES_DECIMALDOT_ASCENDING,command
+42066,0xA452,Sort Lines As Decimals (Dot) Descending,IDM_EDIT_SORTLINES_DECIMALDOT_DESCENDING,command
+42067,0xA453,&Proper Case,IDM_EDIT_PROPERCASE_FORCE,command
+42068,0xA454,Proper Case (blend),IDM_EDIT_PROPERCASE_BLEND,command
+42069,0xA455,&Sentence case,IDM_EDIT_SENTENCECASE_FORCE,command
+42070,0xA456,Sentence case (blend),IDM_EDIT_SENTENCECASE_BLEND,command
+42071,0xA457,&iNVERT cASE,IDM_EDIT_INVERTCASE,command
+42072,0xA458,&ranDOm CasE,IDM_EDIT_RANDOMCASE,command
+42073,0xA459,Open File,IDM_EDIT_OPENSELECTEDFILETOEDIT,command
+42074,0xA45A,Open Containing Folder in Explorer,IDM_EDIT_OPENSELECTEDFILEFOLDERINEXPLORER,command
+42075,0xA45B,Search on Internet,IDM_EDIT_SEARCHONINTERNET,command
+42076,0xA45C,Change Search Engine...,IDM_EDIT_CHANGESEARCHENGINE,command
+42077,0xA45D,Remove Consecutive Duplicate Lines,IDM_EDIT_REMOVE_CONSECUTIVE_DUP_LINES,command
+42078,0xA45E,Randomize Line Order,IDM_EDIT_SORTLINES_RANDOMLY,command
+42079,0xA45F,Remove Duplicate Lines,IDM_EDIT_REMOVE_ANY_DUP_LINES,command
+42080,0xA460,Sort Lines Lex. Ascending Ignoring Case,IDM_EDIT_SORTLINES_LEXICO_CASE_INSENS_ASCENDING,command
+42081,0xA461,Sort Lines Lex. Descending Ignoring Case,IDM_EDIT_SORTLINES_LEXICO_CASE_INSENS_DESCENDING,command
+42082,0xA462,Copy link,IDM_EDIT_COPY_LINK,command
+42083,0xA463,Reverse Line Order,IDM_EDIT_SORTLINES_REVERSE_ORDER,command
+42084,0xA464,Date Time (short),IDM_EDIT_INSERT_DATETIME_SHORT,command
+42085,0xA465,Date Time (long),IDM_EDIT_INSERT_DATETIME_LONG,command
+42086,0xA466,Date Time (customized),IDM_EDIT_INSERT_DATETIME_CUSTOMIZED,command
+42087,0xA467,Copy All Filenames,IDM_EDIT_COPY_ALL_NAMES,command
+42088,0xA468,Copy All File Paths,IDM_EDIT_COPY_ALL_PATHS,command
+42089,0xA469,Begin/End Select in Column Mode,IDM_EDIT_BEGINENDSELECT_COLUMNMODE,command
+42090,0xA46A,Ignore Case && Whole Word,IDM_EDIT_MULTISELECTALL,command
+42091,0xA46B,Match Case Only,IDM_EDIT_MULTISELECTALLMATCHCASE,command
+42092,0xA46C,Match Whole Word Only,IDM_EDIT_MULTISELECTALLWHOLEWORD,command
+42093,0xA46D,Match Case && Whole Word,IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD,command
+42094,0xA46E,Ignore Case && Whole Word,IDM_EDIT_MULTISELECTNEXT,command
+42095,0xA46F,Match Case Only,IDM_EDIT_MULTISELECTNEXTMATCHCASE,command
+42096,0xA470,Match Whole Word Only,IDM_EDIT_MULTISELECTNEXTWHOLEWORD,command
+42097,0xA471,Match Case && Whole Word,IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD,command
+42098,0xA472,Undo the Latest Added Multi-Select,IDM_EDIT_MULTISELECTUNDO,command
+42099,0xA473,Skip Current && Go to Next Multi-select,IDM_EDIT_MULTISELECTSSKIP,command
+42100,0xA474,Sort Lines In Locale Order Ascending,IDM_EDIT_SORTLINES_LOCALE_ASCENDING,command
+42101,0xA475,Sort Lines In Locale Order Descending,IDM_EDIT_SORTLINES_LOCALE_DESCENDING,command
+42102,0xA476,Read-Only for All Documents,IDM_EDIT_SETREADONLYFORALLDOCS,command
+42103,0xA477,Clear Read-Only for All Documents,IDM_EDIT_CLEARREADONLYFORALLDOCS,command
+42104,0xA478,Sort Lines By Length Ascending,IDM_EDIT_SORTLINES_LENGTH_ASCENDING,command
+42105,0xA479,Sort Lines By Length Descending,IDM_EDIT_SORTLINES_LENGTH_DESCENDING,command
+42106,0xA47A,Redact Selection █ (Shift: ●),IDM_EDIT_REDACT_SELECTION,command
+43001,0xA7F9,&Find...,IDM_SEARCH_FIND,command
+43002,0xA7FA,Find &Next,IDM_SEARCH_FINDNEXT,command
+43003,0xA7FB,&Replace...,IDM_SEARCH_REPLACE,command
+43004,0xA7FC,&Go to...,IDM_SEARCH_GOTOLINE,command
+43005,0xA7FD,Toggle Bookmark,IDM_SEARCH_TOGGLE_BOOKMARK,command
+43006,0xA7FE,Next Bookmark,IDM_SEARCH_NEXT_BOOKMARK,command
+43007,0xA7FF,Previous Bookmark,IDM_SEARCH_PREV_BOOKMARK,command
+43008,0xA800,Clear All Bookmarks,IDM_SEARCH_CLEAR_BOOKMARKS,command
+43009,0xA801,Go to &Matching Brace,IDM_SEARCH_GOTOMATCHINGBRACE,command
+43010,0xA802,Find &Previous,IDM_SEARCH_FINDPREV,command
+43011,0xA803,&Incremental Search,IDM_SEARCH_FINDINCREMENT,command
+43013,0xA805,Find in Files...,IDM_SEARCH_FINDINFILES,command
+43014,0xA806,Find (&Volatile) Next,IDM_SEARCH_VOLATILE_FINDNEXT,command
+43015,0xA807,Find (&Volatile) Previous,IDM_SEARCH_VOLATILE_FINDPREV,command
+43018,0xA80A,Cut Bookmarked Lines,IDM_SEARCH_CUTMARKEDLINES,command
+43019,0xA80B,Copy Bookmarked Lines,IDM_SEARCH_COPYMARKEDLINES,command
+43020,0xA80C,Paste to (Replace) Bookmarked Lines,IDM_SEARCH_PASTEMARKEDLINES,command
+43021,0xA80D,Remove Bookmarked Lines,IDM_SEARCH_DELETEMARKEDLINES,command
+43022,0xA80E,Style all using 1st style,IDM_SEARCH_MARKALLEXT1,command
+43023,0xA80F,Clear 1st style,IDM_SEARCH_UNMARKALLEXT1,command
+43024,0xA810,Style all using 2nd style,IDM_SEARCH_MARKALLEXT2,command
+43025,0xA811,Clear 2nd style,IDM_SEARCH_UNMARKALLEXT2,command
+43026,0xA812,Style all using 3rd style,IDM_SEARCH_MARKALLEXT3,command
+43027,0xA813,Clear 3rd style,IDM_SEARCH_UNMARKALLEXT3,command
+43028,0xA814,Style all using 4th style,IDM_SEARCH_MARKALLEXT4,command
+43029,0xA815,Clear 4th style,IDM_SEARCH_UNMARKALLEXT4,command
+43030,0xA816,Style all using 5th style,IDM_SEARCH_MARKALLEXT5,command
+43031,0xA817,Clear 5th style,IDM_SEARCH_UNMARKALLEXT5,command
+43032,0xA818,Clear all styles,IDM_SEARCH_CLEARALLMARKS,command
+43033,0xA819,Previous style of 1st style,IDM_SEARCH_GOPREVMARKER1,command
+43034,0xA81A,Previous style of 2nd style,IDM_SEARCH_GOPREVMARKER2,command
+43035,0xA81B,Previous style of 3rd style,IDM_SEARCH_GOPREVMARKER3,command
+43036,0xA81C,Previous style of 4th style,IDM_SEARCH_GOPREVMARKER4,command
+43037,0xA81D,Previous style of 5th style,IDM_SEARCH_GOPREVMARKER5,command
+43038,0xA81E,Previous style of Find Mark style,IDM_SEARCH_GOPREVMARKER_DEF,command
+43039,0xA81F,Next style of 1st style,IDM_SEARCH_GONEXTMARKER1,command
+43040,0xA820,Next style of 2nd style,IDM_SEARCH_GONEXTMARKER2,command
+43041,0xA821,Next style of 3rd style,IDM_SEARCH_GONEXTMARKER3,command
+43042,0xA822,Next style of 4th style,IDM_SEARCH_GONEXTMARKER4,command
+43043,0xA823,Next style of 5th style,IDM_SEARCH_GONEXTMARKER5,command
+43044,0xA824,Next style of Find Mark style,IDM_SEARCH_GONEXTMARKER_DEF,command
+43045,0xA825,Search Results &Window,IDM_FOCUS_ON_FOUND_RESULTS,command
+43046,0xA826,Next Search Resul&t,IDM_SEARCH_GOTONEXTFOUND,command
+43047,0xA827,Previous Search Resul&t,IDM_SEARCH_GOTOPREVFOUND,command
+43048,0xA828,&Select and Find Next,IDM_SEARCH_SETANDFINDNEXT,command
+43049,0xA829,&Select and Find Previous,IDM_SEARCH_SETANDFINDPREV,command
+43050,0xA82A,Inverse Bookmarks,IDM_SEARCH_INVERSEMARKS,command
+43051,0xA82B,Remove Non-Bookmarked Lines,IDM_SEARCH_DELETEUNMARKEDLINES,command
+43052,0xA82C,Find characters in rang&e...,IDM_SEARCH_FINDCHARINRANGE,command
+43053,0xA82D,Select All In-betw&een {} [] or (),IDM_SEARCH_SELECTMATCHINGBRACES,command
+43054,0xA82E,Mar&k...,IDM_SEARCH_MARK,command
+43055,0xA82F,Copy Styled Text of 1st Style,IDM_SEARCH_STYLE1TOCLIP,command
+43056,0xA830,Copy Styled Text of 2nd Style,IDM_SEARCH_STYLE2TOCLIP,command
+43057,0xA831,Copy Styled Text of 3rd Style,IDM_SEARCH_STYLE3TOCLIP,command
+43058,0xA832,Copy Styled Text of 4th Style,IDM_SEARCH_STYLE4TOCLIP,command
+43059,0xA833,Copy Styled Text of 5th Style,IDM_SEARCH_STYLE5TOCLIP,command
+43060,0xA834,Copy Styled Text of All Styles,IDM_SEARCH_ALLSTYLESTOCLIP,command
+43061,0xA835,Copy Styled Text of Find Mark style,IDM_SEARCH_MARKEDTOCLIP,command
+43062,0xA836,Style one using 1st style,IDM_SEARCH_MARKONEEXT1,command
+43063,0xA837,Style one using 2nd style,IDM_SEARCH_MARKONEEXT2,command
+43064,0xA838,Style one using 3rd style,IDM_SEARCH_MARKONEEXT3,command
+43065,0xA839,Style one using 4th style,IDM_SEARCH_MARKONEEXT4,command
+43066,0xA83A,Style one using 5th style,IDM_SEARCH_MARKONEEXT5,command
+43067,0xA83B,Go to Next Change,IDM_SEARCH_CHANGED_NEXT,command
+43068,0xA83C,Go to Previous Change,IDM_SEARCH_CHANGED_PREV,command
+43069,0xA83D,Clear Change History,IDM_SEARCH_CLEAR_CHANGE_HISTORY,command
+43101,0xA85D,Activate,IDM_SYSTRAYPOPUP_ACTIVATE,command
+43102,0xA85E,New,IDM_SYSTRAYPOPUP_NEWDOC,command
+43103,0xA85F,New and Paste,IDM_SYSTRAYPOPUP_NEW_AND_PASTE,command
+43104,0xA860,Open...,IDM_SYSTRAYPOPUP_OPENFILE,command
+43105,0xA861,Close Tray Icon,IDM_SYSTRAYPOPUP_CLOSE,command
+43501,0xA9ED,Close Selected,IDM_DOCLIST_FILESCLOSE,command
+43502,0xA9EE,Close Others,IDM_DOCLIST_FILESCLOSEOTHERS,command
+43503,0xA9EF,Copy Selected Names,IDM_DOCLIST_COPYNAMES,command
+43504,0xA9F0,Copy Selected Pathnames,IDM_DOCLIST_COPYPATHS,command
+44009,0xABE9,&Post-It,IDM_VIEW_POSTIT,command
+44010,0xABEA,Fold All,IDM_VIEW_FOLDALL,command
+44011,0xABEB,D&istraction Free Mode,IDM_VIEW_DISTRACTIONFREE,command
+44019,0xABF3,Show All Characters,IDM_VIEW_ALL_CHARACTERS,command
+44020,0xABF4,Show Indent Guide,IDM_VIEW_INDENT_GUIDE,command
+44022,0xABF6,&Word wrap,IDM_VIEW_WRAP,command
+44023,0xABF7,Zoom &In (Ctrl+Mouse Wheel Up),IDM_VIEW_ZOOMIN,command
+44024,0xABF8,Zoom &Out (Ctrl+Mouse Wheel Down),IDM_VIEW_ZOOMOUT,command
+44025,0xABF9,Show Space and Tab,IDM_VIEW_TAB_SPACE,command
+44026,0xABFA,Show End of Line,IDM_VIEW_EOL,command
+44027,0xABFB,&Synchronize Across Views,IDM_VIEW_ZOOM_SYNC,command
+44029,0xABFD,Unfold All,IDM_VIEW_UNFOLDALL,command
+44030,0xABFE,Fold Current Level,IDM_VIEW_FOLD_CURRENT,command
+44031,0xABFF,Unfold Current Level,IDM_VIEW_UNFOLD_CURRENT,command
+44032,0xAC00,To&ggle Full Screen Mode,IDM_VIEW_FULLSCREENTOGGLE,command
+44033,0xAC01,&Restore Default Zoom,IDM_VIEW_ZOOMRESTORE,command
+44034,0xAC02,Always on &Top,IDM_VIEW_ALWAYSONTOP,command
+44035,0xAC03,Sy&nchronise Vertical Scrolling,IDM_VIEW_SYNSCROLLV,command
+44036,0xAC04,Syn&chronise Horizontal Scrolling,IDM_VIEW_SYNSCROLLH,command
+44041,0xAC09,Show Wrap Symbol,IDM_VIEW_WRAP_SYMBOL,command
+44042,0xAC0A,&Hide Lines,IDM_VIEW_HIDELINES,command
+44049,0xAC11,&Summary...,IDM_VIEW_SUMMARY,command
+44051,0xAC13,Fold Level 1,IDM_VIEW_FOLD_1,command
+44052,0xAC14,Fold Level 2,IDM_VIEW_FOLD_2,command
+44053,0xAC15,Fold Level 3,IDM_VIEW_FOLD_3,command
+44054,0xAC16,Fold Level 4,IDM_VIEW_FOLD_4,command
+44055,0xAC17,Fold Level 5,IDM_VIEW_FOLD_5,command
+44056,0xAC18,Fold Level 6,IDM_VIEW_FOLD_6,command
+44057,0xAC19,Fold Level 7,IDM_VIEW_FOLD_7,command
+44058,0xAC1A,Fold Level 8,IDM_VIEW_FOLD_8,command
+44061,0xAC1D,Unfold Level 1,IDM_VIEW_UNFOLD_1,command
+44062,0xAC1E,Unfold Level 2,IDM_VIEW_UNFOLD_2,command
+44063,0xAC1F,Unfold Level 3,IDM_VIEW_UNFOLD_3,command
+44064,0xAC20,Unfold Level 4,IDM_VIEW_UNFOLD_4,command
+44065,0xAC21,Unfold Level 5,IDM_VIEW_UNFOLD_5,command
+44066,0xAC22,Unfold Level 6,IDM_VIEW_UNFOLD_6,command
+44067,0xAC23,Unfold Level 7,IDM_VIEW_UNFOLD_7,command
+44068,0xAC24,Unfold Level 8,IDM_VIEW_UNFOLD_8,command
+44070,0xAC26,Toggle Document List,IDM_VIEW_DOCLIST,command
+44072,0xAC28,Focus on &Another View,IDM_VIEW_SWITCHTO_OTHER_VIEW,command
+44080,0xAC30,Toggle Document Map,IDM_VIEW_DOC_MAP,command
+44081,0xAC31,Toggle Project Panel 1,IDM_VIEW_PROJECT_PANEL_1,command
+44082,0xAC32,Toggle Project Panel 2,IDM_VIEW_PROJECT_PANEL_2,command
+44083,0xAC33,Toggle Project Panel 3,IDM_VIEW_PROJECT_PANEL_3,command
+44084,0xAC34,Toggle Function List,IDM_VIEW_FUNC_LIST,command
+44085,0xAC35,Toggle Folder as Workspace,IDM_VIEW_FILEBROWSER,command
+44086,0xAC36,1st Tab,IDM_VIEW_TAB1,command
+44087,0xAC37,2nd Tab,IDM_VIEW_TAB2,command
+44088,0xAC38,3rd Tab,IDM_VIEW_TAB3,command
+44089,0xAC39,4th Tab,IDM_VIEW_TAB4,command
+44090,0xAC3A,5th Tab,IDM_VIEW_TAB5,command
+44091,0xAC3B,6th Tab,IDM_VIEW_TAB6,command
+44092,0xAC3C,7th Tab,IDM_VIEW_TAB7,command
+44093,0xAC3D,8th Tab,IDM_VIEW_TAB8,command
+44094,0xAC3E,9th Tab,IDM_VIEW_TAB9,command
+44095,0xAC3F,Next Tab,IDM_VIEW_TAB_NEXT,command
+44096,0xAC40,Previous Tab,IDM_VIEW_TAB_PREV,command
+44097,0xAC41,Monito&ring (tail -f),IDM_VIEW_MONITORING,command
+44098,0xAC42,Move Tab Forward,IDM_VIEW_TAB_MOVEFORWARD,command
+44099,0xAC43,Move Tab Backward,IDM_VIEW_TAB_MOVEBACKWARD,command
+44100,0xAC44,View current file in &Firefox,IDM_VIEW_IN_FIREFOX,command
+44101,0xAC45,View current file in &Chrome,IDM_VIEW_IN_CHROME,command
+44102,0xAC46,View current file in &Edge,IDM_VIEW_IN_EDGE,command
+44103,0xAC47,View current file in &IE,IDM_VIEW_IN_IE,command
+44104,0xAC48,Switch to Project Panel 1,IDM_VIEW_SWITCHTO_PROJECT_PANEL_1,command
+44105,0xAC49,Switch to Project Panel 2,IDM_VIEW_SWITCHTO_PROJECT_PANEL_2,command
+44106,0xAC4A,Switch to Project Panel 3,IDM_VIEW_SWITCHTO_PROJECT_PANEL_3,command
+44107,0xAC4B,Switch to Folder as Workspace,IDM_VIEW_SWITCHTO_FILEBROWSER,command
+44108,0xAC4C,Switch to Function List,IDM_VIEW_SWITCHTO_FUNC_LIST,command
+44109,0xAC4D,Switch to Document List,IDM_VIEW_SWITCHTO_DOCLIST,command
+44110,0xAC4E,Remove Tab Color,IDM_VIEW_TAB_COLOUR_NONE,command
+44111,0xAC4F,Apply Tab Color 1,IDM_VIEW_TAB_COLOUR_1,command
+44112,0xAC50,Apply Tab Color 2,IDM_VIEW_TAB_COLOUR_2,command
+44113,0xAC51,Apply Tab Color 3,IDM_VIEW_TAB_COLOUR_3,command
+44114,0xAC52,Apply Tab Color 4,IDM_VIEW_TAB_COLOUR_4,command
+44115,0xAC53,Apply Tab Color 5,IDM_VIEW_TAB_COLOUR_5,command
+44116,0xAC54,First Tab,IDM_VIEW_TAB_START,command
+44117,0xAC55,Last Tab,IDM_VIEW_TAB_END,command
+44130,0xAC62,Show Non-Printing Characters,IDM_VIEW_NPC,command
+44131,0xAC63,Show Control Characters && Unicode EOL,IDM_VIEW_NPC_CCUNIEOL,command
+45001,0xAFC9,EOL Conversion to Windows (CR LF),IDM_FORMAT_TODOS,command
+45002,0xAFCA,EOL Conversion to Unix (LF),IDM_FORMAT_TOUNIX,command
+45003,0xAFCB,EOL Conversion to Macintosh (CR),IDM_FORMAT_TOMAC,command
+45004,0xAFCC,ANSI,IDM_FORMAT_ANSI,command
+45005,0xAFCD,UTF-8-BOM,IDM_FORMAT_UTF_8,command
+45006,0xAFCE,UTF-16 BE BOM,IDM_FORMAT_UTF_16BE,command
+45007,0xAFCF,UTF-16 LE BOM,IDM_FORMAT_UTF_16LE,command
+45008,0xAFD0,UTF-8,IDM_FORMAT_AS_UTF_8,command
+45009,0xAFD1,Convert to ANSI,IDM_FORMAT_CONV2_ANSI,command
+45010,0xAFD2,Convert to UTF-8,IDM_FORMAT_CONV2_AS_UTF_8,command
+45011,0xAFD3,Convert to UTF-8-BOM,IDM_FORMAT_CONV2_UTF_8,command
+45012,0xAFD4,Convert to UTF-16 BE BOM,IDM_FORMAT_CONV2_UTF_16BE,command
+45013,0xAFD5,Convert to UTF-16 LE BOM,IDM_FORMAT_CONV2_UTF_16LE,command
+45053,0xAFFD,OEM 860: Portuguese,IDM_FORMAT_DOS_860,command
+45054,0xAFFE,OEM 861: Icelandic,IDM_FORMAT_DOS_861,command
+45056,0xB000,OEM 863: French,IDM_FORMAT_DOS_863,command
+45057,0xB001,OEM 865: Nordic,IDM_FORMAT_DOS_865,command
+45060,0xB004,Big5 (Traditional),IDM_FORMAT_BIG5,command
+45061,0xB005,GB2312 (Simplified),IDM_FORMAT_GB2312,command
+46001,0xB3B1,Style Configurator...,IDM_LANGSTYLE_CONFIG_DLG,command
+46016,0xB3C0,None (Normal Text),IDM_LANG_TEXT,command
+46180,0xB464,User-Defined,IDM_LANG_USER,command
+46250,0xB4AA,Define your language...,IDM_LANG_USER_DLG,command
+46300,0xB4DC,Open User Defined Language folder...,IDM_LANG_OPENUDLDIR,command
+46301,0xB4DD,Notepad++ User Defined Languages Collection,IDM_LANG_UDLCOLLECTION_PROJECT_SITE,command
+47000,0xB798,About Notepad++,IDM_ABOUT,command
+47001,0xB799,Notepad++ Home,IDM_HOMESWEETHOME,command
+47002,0xB79A,Notepad++ Project Page,IDM_PROJECTPAGE,command
+47003,0xB79B,Notepad++ Online User Manual,IDM_ONLINEDOCUMENT,command
+47004,0xB79C,Notepad++ Community (Forum),IDM_FORUM,command
+47005,0xB79D,Get More Plugins,,ui_string_or_control
+47006,0xB79E,Update Notepad++,IDM_UPDATE_NPP,command
+47009,0xB7A1,Set Updater Proxy...,IDM_CONFUPDATERPROXY,command
+47010,0xB7A2,Command Line Arguments...,IDM_CMDLINEARGUMENTS,command
+47012,0xB7A4,Debug Info...,IDM_DEBUGINFO,command
+48005,0xBB85,Import plugin(s)...,IDM_SETTING_IMPORTPLUGIN,command
+48006,0xBB86,Import style theme(s)...,IDM_SETTING_IMPORTSTYLETHEMES,command
+48009,0xBB89,Shortcut Mapper...,IDM_SETTING_SHORTCUT_MAPPER,command
+48011,0xBB8B,Preferences...,IDM_SETTING_PREFERENCE,command
+48014,0xBB8E,Open Plugins Folder...,IDM_SETTING_OPENPLUGINSDIR,command
+48015,0xBB8F,Plugins Admin...,IDM_SETTING_PLUGINADM,command
+48016,0xBB90,Modify Shortcut/Delete Macro...,IDM_SETTING_SHORTCUT_MAPPER_MACRO,command
+48017,0xBB91,Modify Shortcut/Delete Command...,IDM_SETTING_SHORTCUT_MAPPER_RUN,command
+48018,0xBB92,Edit Popup ContextMenu,IDM_SETTING_EDITCONTEXTMENU,command
+48501,0xBD75,Generate...,IDM_TOOL_MD5_GENERATE,command
+48502,0xBD76,Generate from files...,IDM_TOOL_MD5_GENERATEFROMFILE,command
+48503,0xBD77,Generate from selection into clipboard,IDM_TOOL_MD5_GENERATEINTOCLIPBOARD,command
+48504,0xBD78,Generate...,IDM_TOOL_SHA256_GENERATE,command
+48505,0xBD79,Generate from files...,IDM_TOOL_SHA256_GENERATEFROMFILE,command
+48506,0xBD7A,Generate from selection into clipboard,IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD,command
+48507,0xBD7B,Generate...,IDM_TOOL_SHA1_GENERATE,command
+48508,0xBD7C,Generate from files...,IDM_TOOL_SHA1_GENERATEFROMFILE,command
+48509,0xBD7D,Generate from selection into clipboard,IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD,command
+48510,0xBD7E,Generate...,IDM_TOOL_SHA512_GENERATE,command
+48511,0xBD7F,Generate from files...,IDM_TOOL_SHA512_GENERATEFROMFILE,command
+48512,0xBD80,Generate from selection into clipboard,IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD,command
+49000,0xBF68,&Run...,IDM_EXECUTE,command
+49001,0xBF69,Validate shortcuts.xml,IDM_EXECUTE_VALIDATE_SHORTCUTSXML,command
+50000,0xC350,Function Completion,IDM_EDIT_AUTOCOMPLETE,command
+50001,0xC351,Word Completion,IDM_EDIT_AUTOCOMPLETE_CURRENTFILE,command
+50002,0xC352,Function Parameters Hint,IDM_EDIT_FUNCCALLTIP,command
+50003,0xC353,Switch to previous document,,ui_string_or_control
+50004,0xC354,Switch to next document,,ui_string_or_control
+50005,0xC355,Toggle macro recording,,ui_string_or_control
+50006,0xC356,Path Completion,IDM_EDIT_AUTOCOMPLETE_PATH,command
+50010,0xC35A,Function Parameters Previous Hint,IDM_EDIT_FUNCCALLTIP_PREVIOUS,command
+50011,0xC35B,Function Parameters Next Hint,IDM_EDIT_FUNCCALLTIP_NEXT,command

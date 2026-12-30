@@ -1,0 +1,70 @@
+﻿menuId,subMenuId,name
+file,,&File
+edit,,&Edit
+search,,&Search
+view,,&View
+encoding,,E&ncoding
+language,,&Language
+settings,,Se&ttings
+tools,,To&ols
+macro,,&Macro
+run,,&Run
+Plugins,,&Plugins
+Window,,&Window
+,file-openFolder,Open Containing &Folder
+,file-closeMore,Close &Multiple Documents
+,file-recentFiles,&Recent Files
+,edit-insert,Insert
+,edit-copyToClipboard,Cop&y to Clipboard
+,edit-indent,&Indent
+,edit-convertCaseTo,Con&vert Case to
+,edit-lineOperations,&Line Operations
+,edit-comment,Co&mment/Uncomment
+,edit-autoCompletion,&Auto-Completion
+,edit-eolConversion,&EOL Conversion
+,edit-blankOperations,&Blank Operations
+,edit-pasteSpecial,&Paste Special
+,edit-onSelection,&On Selection
+,edit-multiSelectALL,Multi-select ALL
+,edit-multiSelectNext,Multi-select Next
+,edit-readonlyInNotepad++,Read-Only in Notepad++
+,search-changeHistory,Change History
+,search-markAll,Style &All Occurrences of Token
+,search-markOne,Style &One Token
+,search-unmarkAll,Clear Style
+,search-jumpUp,&Jump Up
+,search-jumpDown,Jump &Down
+,search-copyStyledText,&Copy Styled Text
+,search-bookmark,&Bookmark
+,view-currentFileIn,&View Current File in
+,view-showSymbol,Show S&ymbol
+,view-zoom,&Zoom
+,view-moveCloneDocument,&Move/Clone Current Document
+,view-tab,Ta&b
+,view-collapseLevel,Fold Level
+,view-uncollapseLevel,Unfold Level
+,view-project,Project
+,encoding-characterSets,Character Set
+,encoding-arabic,Arabic
+,encoding-baltic,Baltic
+,encoding-celtic,Celtic
+,encoding-cyrillic,Cyrillic
+,encoding-centralEuropean,Central European
+,encoding-chinese,Chinese
+,encoding-easternEuropean,Eastern European
+,encoding-greek,Greek
+,encoding-hebrew,Hebrew
+,encoding-japanese,Japanese
+,encoding-korean,Korean
+,encoding-northEuropean,North European
+,encoding-thai,Thai
+,encoding-turkish,Turkish
+,encoding-westernEuropean,Western European
+,encoding-vietnamese,Vietnamese
+,language-userDefinedLanguage,User Defined Language
+,settings-import,Import
+,tools-md5,MD5
+,tools-sha1,SHA-1
+,tools-sha256,SHA-256
+,tools-sha512,SHA-512
+,window-sortby,Sort By

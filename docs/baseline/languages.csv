@@ -1,0 +1,97 @@
+﻿index,name,ext,commentLine,commentStart,commentEnd,keyword_groups,keyword_count
+0,normal,txt,,,,0,0
+1,actionscript,as mx,//,/*,*/,2,548
+2,ada,ada ads adb,--,,,1,73
+3,asm,asm,;,,,8,1175
+4,asn1,mib,,,,4,121
+5,asp,asp aspx,',,,1,151
+6,autoit,au3,;,#CS,#CE,6,465
+7,avs,avs avsi,#,/*,*/,5,630
+8,baanc,bc cln,|,,,9,339
+9,bash,bash sh bsh csh bash_profile bashrc profile,#,,,1,365
+10,batch,bat cmd nt,REM,,,1,69
+11,blitzbasic,bb,,,,1,370
+12,c,c lex,//,/*,*/,2,108
+13,caml,ml mli sml thy,,(*,*),3,71
+14,cmake,cmake,#,,,2,225
+15,cobol,cbl cbd cdb cdc cob cpy copy lst,*>,,,3,807
+16,csound,orc sco csd,;,,,2,749
+17,coffeescript,coffee litcoffee,#,,,3,101
+18,cpp,cpp cxx cc h hh hpp hxx ino,//,/*,*/,3,296
+19,cs,cs,//,/*,*/,2,103
+20,css,css,,/*,*/,4,756
+21,d,d,//,/*,*/,1,101
+22,diff,diff patch,,,,0,0
+23,erlang,erl hrl,%,,,6,243
+24,errorlist,err,#,,,0,0
+25,escseq,ans,#,,,0,0
+26,escript,src em,,,,3,297
+27,forth,forth,\,(,),6,289
+28,fortran,f for f90 f95 f2k f23,!,,,3,575
+29,fortran77,f77,C,,,3,575
+30,freebasic,bas bi,,,,2,316
+31,go,go,//,/*,*/,3,74
+32,gui4cli,gui,//,,,5,340
+33,haskell,hs lhs las,--,,,1,27
+34,hollywood,hws,;,/*,*/,4,2740
+35,html,html htm shtml shtm xhtml xht hta,,<!--,-->,2,371
+36,ini,ini inf url wer,;,,,0,0
+37,inno,iss,;,,,5,282
+38,ihex,hex,,,,0,0
+39,java,java,//,/*,*/,2,57
+40,javascript,,//,/*,*/,1,65
+41,javascript.js,js jsm jsx mjs vue,//,/*,*/,3,179
+42,json,json,,,,2,16
+43,json5,json5 jsonc,//,/*,*/,0,0
+44,jsp,jsp,//,/*,*/,0,0
+45,kix,kix,;,,,3,219
+46,lisp,lsp lisp,;,,,1,161
+47,latex,tex sty,%,,,0,0
+48,lua,lua,--,,,4,271
+49,makefile,mak mk,#,,,0,0
+50,matlab,m,%,,,1,19
+51,mssql,tsql,--,/*,*/,6,1660
+52,mmixal,mms,%,,,3,215
+53,nim,nim,#,,,1,66
+54,nncrontab,tab spf,\,,,3,254
+55,nfo,nfo,,,,0,0
+56,nsis,nsi nsh,;,/*,*/,3,451
+57,oscript,osx,//,/*,*/,6,205
+58,objc,mm,//,/*,*/,4,59
+59,pascal,pas pp p inc lpr dpr,,{,},1,86
+60,perl,pl pm plx t,#,,,1,312
+61,php,php php3 php4 php5 phps phpt phtml,//,/*,*/,4,12845
+62,postscript,ps,%,,,4,441
+63,powershell,ps1 psm1 psd1,#,<#,#>,5,1990
+64,props,properties conf cf cfg gitattributes gitconfig gitmodules editorconfig,#,,,0,0
+65,purebasic,pb,,,,2,67
+66,python,py pyw pyx pxd pxi pyi,#,,,2,179
+67,gdscript,gd,#,,,2,866
+68,r,r s splus,#,,,3,4001
+69,raku,raku rakumod rakudoc rakutest p6 pm6 pod6 t6,#,`{,},7,741
+70,rebol,r2 r3 reb,;,,,3,486
+71,registry,reg,;;,,,0,0
+72,rc,rc,//,/*,*/,1,50
+73,ruby,rb rbw,#,,,1,60
+74,rust,rs,//,/*,*/,3,73
+75,sas,sas,*,/*,*/,4,749
+76,scheme,scm smd ss,;,,,1,224
+77,smalltalk,st,,"""","""",1,11
+78,fcST,stx,//,(*,*),4,155
+79,spice,scp out,*,,,3,193
+80,sql,sql,--,/*,*/,2,762
+81,srec,mot srec,,,,0,0
+82,swift,swift,//,/*,*/,3,71
+83,tcl,tcl itcl,#,,,5,332
+84,tehex,tek,,,,0,0
+85,tex,tex,%,,,0,0
+86,toml,toml,#,,,1,4
+87,vb,vb vba vbs,',,,1,233
+88,txt2tags,t2t,,,,0,0
+89,typescript,ts tsx,//,/*,*/,2,67
+90,verilog,v sv vh svh,//,/*,*/,2,484
+91,vhdl,vhd vhdl,--,/*,*/,6,247
+92,visualprolog,pro cl i pack ph,%,/*,*/,4,72
+93,xml,xml xaml xsl xslt xsd xul kml svg mxml xsml wsdl xlf xliff xbl sxbl sitemap gml gpx plist slnx targets vcproj vcxproj csproj csxproj vbproj dbproj dproj wxs wixproj ilproj,,<!--,-->,1,5
+94,yaml,yml yaml,#,,,1,4
+95,searchResult,,,,,0,0

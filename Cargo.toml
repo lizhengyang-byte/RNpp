@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/npp-doc",
+    "crates/npp-edit",
+    "crates/npp-search",
+    "crates/npp-lexers",
+    "crates/npp-config",
+    "crates/npp-ui",
+    "crates/rnpp-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[profile.release]
+lto = "thin"
+opt-level = 3

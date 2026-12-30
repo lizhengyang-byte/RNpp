@@ -1,0 +1,15 @@
+RNpp — Rust rewrite of Notepad++ (unofficial)
+================================================
+
+This project is an unofficial Rust reimplementation of the functionality of
+Notepad++ and is not affiliated with Don HO or the Notepad++ project.
+
+Upstream references (read-only study, no source code copied into this repository):
+- Notepad++ v8.9.9.1 — Copyright (C) Don HO <don.h@free.fr> — GNU GPL v3
+  https://github.com/notepad-plus-plus/notepad-plus-plus
+- Scintilla and Lexilla — Copyright Neil Hodgson — Historical Permission Notice and Disclaimer (HPND)
+  https://www.scintilla.org
+
+This repository is distributed under GNU GPL v3 (see LICENSE). Reused or ported
+data files (language keyword lists, localizations, XML configuration schemas)
+retain their upstream copyright notices and GPL-3.0 terms.

@@ -1,0 +1,16 @@
+[package]
+name = "rnpp-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rnpp"
+path = "src/main.rs"
+
+[dependencies]
+npp-doc = { path = "../npp-doc" }
+npp-edit = { path = "../npp-edit" }
+npp-search = { path = "../npp-search" }
+npp-lexers = { path = "../npp-lexers" }
+npp-ui = { path = "../npp-ui" }
