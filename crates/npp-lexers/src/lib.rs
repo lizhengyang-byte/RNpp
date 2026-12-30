@@ -46,332 +46,67 @@ pub struct LangDef {
     pub case_insensitive: bool,
 }
 
-const C_KW: &[&str] = &[
-    "auto", "break", "case", "const", "continue", "default", "do", "else", "enum", "extern", "for",
-    "goto", "if", "inline", "register", "restrict", "return", "sizeof", "static", "struct",
-    "switch", "typedef", "union", "volatile", "while", "define", "include", "ifdef", "ifndef",
-    "endif", "pragma",
-];
-const C_TY: &[&str] = &[
-    "char", "double", "float", "int", "long", "short", "signed", "unsigned", "void", "bool",
-    "size_t",
-];
+use std::sync::OnceLock;
 
-const CPP_KW: &[&str] = &[
-    "auto",
-    "break",
-    "case",
-    "const",
-    "continue",
-    "default",
-    "do",
-    "else",
-    "enum",
-    "extern",
-    "for",
-    "goto",
-    "if",
-    "inline",
-    "register",
-    "restrict",
-    "return",
-    "sizeof",
-    "static",
-    "struct",
-    "switch",
-    "typedef",
-    "union",
-    "volatile",
-    "while",
-    "define",
-    "include",
-    "ifdef",
-    "ifndef",
-    "endif",
-    "pragma",
-    "class",
-    "namespace",
-    "template",
-    "typename",
-    "public",
-    "private",
-    "protected",
-    "virtual",
-    "override",
-    "new",
-    "delete",
-    "try",
-    "catch",
-    "throw",
-    "using",
-    "this",
-    "nullptr",
-    "constexpr",
-    "noexcept",
-];
-const CPP_TY: &[&str] = &[
-    "char", "double", "float", "int", "long", "short", "signed", "unsigned", "void", "bool",
-    "size_t", "wchar_t", "char16_t", "char32_t", "std", "string", "vector",
-];
+static ALL: OnceLock<Vec<LangDef>> = OnceLock::new();
 
-const RUST_KW: &[&str] = &[
-    "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
-    "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref",
-    "return", "self", "Self", "static", "struct", "super", "trait", "type", "unsafe", "use",
-    "where", "while",
-];
-const RUST_TY: &[&str] = &[
-    "bool", "char", "str", "u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64",
-    "i128", "isize", "f32", "f64", "String", "Vec", "Option", "Result", "Box",
-];
+fn leak(s: String) -> &'static str {
+    Box::leak(s.into_boxed_str())
+}
 
-const PY_KW: &[&str] = &[
-    "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif",
-    "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda",
-    "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield", "True",
-    "False", "None",
-];
-const PY_TY: &[&str] = &[
-    "bool", "bytes", "dict", "float", "int", "list", "object", "set", "str", "tuple", "type",
-];
+fn leak_list<I: Iterator<Item = String>>(it: I) -> &'static [&'static str] {
+    Box::leak(
+        it.map(leak)
+            .collect::<Vec<&'static str>>()
+            .into_boxed_slice(),
+    )
+}
 
-const JS_KW: &[&str] = &[
-    "async",
-    "await",
-    "break",
-    "case",
-    "catch",
-    "class",
-    "const",
-    "continue",
-    "debugger",
-    "default",
-    "delete",
-    "do",
-    "else",
-    "export",
-    "extends",
-    "finally",
-    "for",
-    "function",
-    "if",
-    "import",
-    "in",
-    "instanceof",
-    "let",
-    "new",
-    "of",
-    "return",
-    "super",
-    "switch",
-    "this",
-    "throw",
-    "try",
-    "typeof",
-    "var",
-    "void",
-    "while",
-    "with",
-    "yield",
-    "true",
-    "false",
-    "null",
-    "undefined",
-];
-const JS_TY: &[&str] = &[
-    "Array", "Boolean", "Date", "Error", "Map", "Math", "Number", "Object", "Promise", "RegExp",
-    "Set", "String", "Symbol", "JSON",
-];
+/// 96 种语言规格（由上游 `langs.model.xml` 生成，见 `langs_96.tsv`）。
+/// 字段与原版一致：name / ext / 行注释 / 块注释起止 / 关键字。
+fn parse_langs96(data: &str) -> Vec<LangDef> {
+    let mut out = Vec::new();
+    for line in data.lines() {
+        let cols: Vec<&str> = line.splitn(6, '\t').collect();
+        if cols.len() < 6 || cols[0].is_empty() {
+            continue;
+        }
+        let name = cols[0];
+        let ci = matches!(
+            name,
+            "html" | "ini" | "powershell" | "batch" | "vb" | "vbs" | "sql"
+        );
+        let block = if !cols[3].is_empty() && !cols[4].is_empty() {
+            Some((leak(cols[3].to_owned()), leak(cols[4].to_owned())))
+        } else {
+            None
+        };
+        out.push(LangDef {
+            name: leak(name.to_owned()),
+            ext: leak_list(cols[1].split_whitespace().map(|s| s.to_owned())),
+            line_comment: leak_list(cols[2].split_whitespace().map(|s| s.to_owned())),
+            block_comment: block,
+            keywords: leak_list(cols[5].split_whitespace().map(|s| s.to_owned())),
+            types: &[],
+            case_insensitive: ci,
+        });
+    }
+    out
+}
 
-const JSON_KW: &[&str] = &["true", "false", "null"];
-const HTML_KW: &[&str] = &[
-    "DOCTYPE", "html", "head", "body", "div", "span", "script", "style", "a", "p", "h1", "h2",
-    "h3", "ul", "li", "table", "tr", "td", "img", "form", "input", "button", "meta", "link",
-];
-const CSS_KW: &[&str] = &[
-    "important",
-    "media",
-    "import",
-    "font-face",
-    "keyframes",
-    "from",
-    "to",
-];
-const MD_KW: &[&str] = &["true"];
-const INI_KW: &[&str] = &["true"];
-const PS_KW: &[&str] = &[
-    "begin",
-    "break",
-    "catch",
-    "class",
-    "continue",
-    "data",
-    "do",
-    "dynamicparam",
-    "else",
-    "elseif",
-    "end",
-    "exit",
-    "filter",
-    "finally",
-    "for",
-    "foreach",
-    "from",
-    "function",
-    "if",
-    "in",
-    "param",
-    "process",
-    "return",
-    "switch",
-    "throw",
-    "trap",
-    "try",
-    "until",
-    "using",
-    "while",
-];
-const PS_TY: &[&str] = &[
-    "bool",
-    "byte",
-    "char",
-    "decimal",
-    "double",
-    "float",
-    "int",
-    "long",
-    "string",
-    "void",
-    "hashtable",
-    "object",
-    "array",
-];
-const BAT_KW: &[&str] = &[
-    "call", "cd", "chcp", "copy", "del", "dir", "echo", "else", "endlocal", "exit", "for", "goto",
-    "if", "mkdir", "move", "pause", "popd", "pushd", "rem", "ren", "rmdir", "set", "setlocal",
-    "shift", "start", "type",
-];
-
-pub static LANGS: &[LangDef] = &[
-    LangDef {
-        name: "c",
-        ext: &["c", "h"],
-        line_comment: &["//"],
-        block_comment: Some(("/*", "*/")),
-        keywords: C_KW,
-        types: C_TY,
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "cpp",
-        ext: &["cpp", "cxx", "cc", "hpp", "hxx", "hh"],
-        line_comment: &["//"],
-        block_comment: Some(("/*", "*/")),
-        keywords: CPP_KW,
-        types: CPP_TY,
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "rust",
-        ext: &["rs"],
-        line_comment: &["//"],
-        block_comment: Some(("/*", "*/")),
-        keywords: RUST_KW,
-        types: RUST_TY,
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "python",
-        ext: &["py", "pyw"],
-        line_comment: &["#"],
-        block_comment: None,
-        keywords: PY_KW,
-        types: PY_TY,
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "javascript",
-        ext: &["js", "jsx", "mjs", "cjs"],
-        line_comment: &["//"],
-        block_comment: Some(("/*", "*/")),
-        keywords: JS_KW,
-        types: JS_TY,
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "json",
-        ext: &["json"],
-        line_comment: &["//"],
-        block_comment: None,
-        keywords: JSON_KW,
-        types: &[],
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "html",
-        ext: &["html", "htm", "xhtml"],
-        line_comment: &[],
-        block_comment: Some(("<!--", "-->")),
-        keywords: HTML_KW,
-        types: &[],
-        case_insensitive: true,
-    },
-    LangDef {
-        name: "css",
-        ext: &["css"],
-        line_comment: &[],
-        block_comment: Some(("/*", "*/")),
-        keywords: CSS_KW,
-        types: &[],
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "markdown",
-        ext: &["md", "markdown"],
-        line_comment: &[],
-        block_comment: None,
-        keywords: MD_KW,
-        types: &[],
-        case_insensitive: false,
-    },
-    LangDef {
-        name: "ini",
-        ext: &["ini", "inf", "cfg", "conf"],
-        line_comment: &[";", "#"],
-        block_comment: None,
-        keywords: INI_KW,
-        types: &[],
-        case_insensitive: true,
-    },
-    LangDef {
-        name: "powershell",
-        ext: &["ps1", "psm1", "psd1"],
-        line_comment: &["#"],
-        block_comment: Some(("<#", "#>")),
-        keywords: PS_KW,
-        types: PS_TY,
-        case_insensitive: true,
-    },
-    LangDef {
-        name: "batch",
-        ext: &["bat", "cmd"],
-        line_comment: &["REM ", "::"],
-        block_comment: None,
-        keywords: BAT_KW,
-        types: &[],
-        case_insensitive: true,
-    },
-];
+pub fn all_languages() -> &'static [LangDef] {
+    ALL.get_or_init(|| parse_langs96(include_str!("langs_96.tsv")))
+}
 
 pub fn language(name_or_ext: &str) -> Option<&'static LangDef> {
     let q = name_or_ext.trim_start_matches('.').to_ascii_lowercase();
-    LANGS
+    all_languages()
         .iter()
         .find(|l| l.name == q || l.ext.iter().any(|e| *e == q))
 }
 
 pub fn language_count() -> usize {
-    LANGS.len()
+    all_languages().len()
 }
 
 fn is_ws(b: u8) -> bool {
@@ -548,6 +283,46 @@ pub fn lex(lang: &LangDef, src: &str) -> Vec<Token> {
     out
 }
 
+/// 括号块折叠区间（忽略注释/字符串内的花括号；支持嵌套）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoldRange {
+    /// 起始 `{` 的字节偏移。
+    pub open: usize,
+    /// 匹配 `}` 的字节偏移。
+    pub close: usize,
+    /// 嵌套深度（0 为最外层）。
+    pub level: usize,
+}
+
+pub fn fold_ranges(lang: &LangDef, src: &str) -> Vec<FoldRange> {
+    let tokens = lex(lang, src);
+    let mut stack: Vec<usize> = Vec::new();
+    let mut out: Vec<FoldRange> = Vec::new();
+    for t in &tokens {
+        if matches!(
+            t.style,
+            Style::Comment | Style::CommentLine | Style::String | Style::Char
+        ) {
+            continue;
+        }
+        match t.text(src) {
+            "{" => stack.push(t.start),
+            "}" => {
+                if let Some(open) = stack.pop() {
+                    out.push(FoldRange {
+                        open,
+                        close: t.start,
+                        level: stack.len(),
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+    out.sort_by_key(|f| f.open);
+    out
+}
+
 /// 统计各样式 token 数（CLI/测试用）。
 pub fn style_stats(tokens: &[Token]) -> Vec<(Style, usize)> {
     let mut stats: Vec<(Style, usize)> = Vec::new();
@@ -573,8 +348,8 @@ mod tests {
     }
 
     #[test]
-    fn all_12_languages_lookup_by_name_and_ext() {
-        assert_eq!(language_count(), 12);
+    fn all_96_languages_lookup_by_name_and_ext() {
+        assert_eq!(language_count(), 96);
         assert_eq!(language("rust").unwrap().name, "rust");
         assert_eq!(language(".rs").unwrap().name, "rust");
         assert_eq!(language("CPP").unwrap().name, "cpp");
@@ -602,7 +377,7 @@ mod tests {
         let src = "#include <stdio.h>\nint main(void) { return 0; }";
         let toks = styles_of(l, src);
         assert!(toks.contains(&("#include <stdio.h>", Style::Preprocessor)));
-        assert!(toks.contains(&("int", Style::Type)));
+        assert!(toks.contains(&("int", Style::Keyword)));
         assert!(toks.contains(&("return", Style::Keyword)));
         assert!(toks.contains(&("0", Style::Number)));
     }
@@ -655,5 +430,18 @@ mod tests {
         assert!(toks
             .iter()
             .any(|(t, s)| t.eq_ignore_ascii_case("if") && *s == Style::Keyword));
+    }
+
+    #[test]
+    fn fold_ranges_nested_and_ignore_strings_comments() {
+        let l = language("rust").unwrap();
+        let src = "fn f() { if x { /* } */ let s = \"{\"; }\n}";
+        let folds = fold_ranges(l, src);
+        // 两个有效块：if 块与 fn 块；注释和字符串里的花括号不计
+        assert_eq!(folds.len(), 2);
+        assert_eq!(folds[0].level, 0);
+        assert_eq!(folds[1].level, 1);
+        let inner_open = src.find("if x {").unwrap() + 5;
+        assert_eq!(folds[1].open, inner_open);
     }
 }

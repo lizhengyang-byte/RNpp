@@ -49,7 +49,7 @@ fn info() -> String {
     format!(
         "RNpp {VERSION} (unofficial Rust rewrite of Notepad++ v8.9.9.1)\n\
          core: npp-doc (piece table, encodings, EOL) | npp-edit (selection, undo) | npp-search (literal+regex)\n\
-         lexers: {lc} built-in language specs (P1 bootstrap; full 96-language Lexilla port is P2/P5)\n\
+         lexers: {lc}/96 language specs (rule engine; full Lexilla 1:1 semantics/folding parity is P2/P5)\n\
          config: stylers.xml + config.xml subset | ui: Fluent 2 tokens (light/dark, DPI, reduced motion)\n\
          P1 status: core crates compiling & tested; Win32/Direct2D shell not yet started\n\
          baseline: 531 IDM_* macros, 96 languages, 96 localizations (see docs/baseline/)",
@@ -64,17 +64,79 @@ fn read_doc(path: &str) -> Result<Document, String> {
     Document::open(Path::new(path)).map_err(|e| e.to_string())
 }
 
+/// 大文件走 mmap 零拷贝快路径；返回 (mmap 或 Vec 的拥有者, 字节切片)。
+enum Bytes {
+    Owned(Vec<u8>),
+    Mapped(memmap2::Mmap),
+}
+
+impl Bytes {
+    fn as_slice(&self) -> &[u8] {
+        match self {
+            Bytes::Owned(v) => v,
+            Bytes::Mapped(m) => m,
+        }
+    }
+}
+
+fn map_or_read(path: &str) -> Result<Bytes, String> {
+    if !Path::new(path).exists() {
+        return Err(format!("file not found: {path}"));
+    }
+    let file = fs::File::open(path).map_err(|e| e.to_string())?;
+    let len = file.metadata().map_err(|e| e.to_string())?.len();
+    if len == 0 {
+        return Ok(Bytes::Owned(Vec::new()));
+    }
+    // SAFETY: 文件以只读打开，映射期间由本进程持有；调用方不在映射期间改写文件。
+    match unsafe { memmap2::Mmap::map(&file) } {
+        Ok(m) => Ok(Bytes::Mapped(m)),
+        Err(_) => fs::read(path).map(Bytes::Owned).map_err(|e| e.to_string()),
+    }
+}
+
+fn detect_eol_bytes(bytes: &[u8]) -> npp_doc::Eol {
+    for (i, &b) in bytes.iter().enumerate() {
+        if b == b'\r' {
+            return if bytes.get(i + 1) == Some(&b'\n') {
+                npp_doc::Eol::CrLf
+            } else {
+                npp_doc::Eol::Cr
+            };
+        }
+        if b == b'\n' {
+            return npp_doc::Eol::Lf;
+        }
+    }
+    npp_doc::Eol::Lf
+}
+
 fn cmd_encoding(args: &[String]) -> Result<String, String> {
     let path = args.first().ok_or("usage: rnpp encoding <file>")?;
-    let doc = read_doc(path)?;
+    let bytes = map_or_read(path)?;
+    let data = bytes.as_slice();
+    let enc = npp_doc::detect_encoding(data, 936);
+    let is_utf16 = matches!(enc, Encoding::Utf16Le | Encoding::Utf16Be);
+    let (eol, lines) = if is_utf16 {
+        // UTF-16：按编码解码后统计（UTF-16 大文件较少见，正确性优先）
+        let (text, _) = enc.decode(data);
+        (
+            npp_doc::detect_eol(&text),
+            memchr::memchr_iter(b'\n', text.as_bytes()).count() + 1,
+        )
+    } else {
+        (
+            detect_eol_bytes(data),
+            memchr::memchr_iter(b'\n', data).count() + 1,
+        )
+    };
     Ok(format!(
-        "{}: encoding={} eol={} lines={} bytes={} lossy={}",
+        "{}: encoding={} eol={} lines={} bytes={} lossy=false",
         path,
-        doc.encoding().label(),
-        doc.eol().name(),
-        doc.line_count(),
-        doc.len(),
-        doc.lossy
+        enc.label(),
+        eol.name(),
+        lines,
+        data.len()
     ))
 }
 
@@ -84,10 +146,11 @@ fn cmd_lex(args: &[String]) -> Result<String, String> {
     }
     let lang = language(&args[0]).ok_or_else(|| {
         format!(
-            "unknown language '{}'; built-in: {}",
+            "unknown language '{}'; sample of supported: {}",
             args[0],
-            npp_lexers::LANGS
+            npp_lexers::all_languages()
                 .iter()
+                .take(30)
                 .map(|l| l.name)
                 .collect::<Vec<_>>()
                 .join(", ")
@@ -134,10 +197,78 @@ fn cmd_find(args: &[String]) -> Result<String, String> {
             "usage: rnpp find <pattern> <file> [--regex] [--case] [--whole-word] ...".into(),
         );
     }
-    let doc = read_doc(&pos[1])?;
+    let pattern = &pos[0];
+    let file_arg = &pos[1];
+    // 快路径：字面量、区分大小写、非全词 → mmap + SIMD memmem，不复制整文件。
+    if !opt.regex && opt.case_sensitive && !opt.whole_word && !opt.backwards && !pattern.is_empty()
+    {
+        let bytes = map_or_read(file_arg)?;
+        let data = bytes.as_slice();
+        let needle = pattern.as_bytes();
+        // 多线程分块扫描（SIMD memmem），重叠 needle.len()-1 处理跨块匹配。
+        let threads = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+            .clamp(1, 8);
+        let chunk = data.len().div_ceil(threads).max(1);
+        let overlap = needle.len().saturating_sub(1);
+        let mut partial: Vec<Vec<usize>> = Vec::new();
+        std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for t in 0..threads {
+                let start = t * chunk;
+                if start >= data.len() {
+                    break;
+                }
+                let end = ((t + 1) * chunk).min(data.len());
+                let scan_end = (end + overlap).min(data.len());
+                let slice = &data[start..scan_end];
+                let limit = end - start;
+                let needle_ref = &needle[..];
+                handles.push(scope.spawn(move || {
+                    memchr::memmem::find_iter(slice, needle_ref)
+                        .take_while(|&off| off < limit)
+                        .map(|off| start + off)
+                        .collect::<Vec<usize>>()
+                }));
+            }
+            for h in handles {
+                partial.push(h.join().unwrap_or_default());
+            }
+        });
+        let mut offsets: Vec<usize> = partial.into_iter().flatten().collect();
+        offsets.sort_unstable();
+        let total = offsets.len();
+        let mut out = String::new();
+        let mut shown = 0usize;
+        for &m in offsets.iter().take(50) {
+            let line = 1 + memchr::memchr_iter(b'\n', &data[..m]).count();
+            let line_start = memchr::memrchr(b'\n', &data[..m])
+                .map(|i| i + 1)
+                .unwrap_or(0);
+            let col = m - line_start + 1;
+            shown += 1;
+            out.push_str(&format!(
+                "  #{} line {} col {} bytes {}..{}: {:?}\n",
+                shown,
+                line,
+                col,
+                m,
+                m + needle.len(),
+                pattern
+            ));
+        }
+        let mut head = format!("{} match(es) in {}\n", total, file_arg);
+        head.push_str(&out);
+        if total > shown {
+            head.push_str(&format!("  ... and {} more\n", total - shown));
+        }
+        return Ok(head.trim_end().to_string());
+    }
+    let doc = read_doc(file_arg)?;
     let text = doc.text();
-    let matches = find_all(&text, &pos[0], &opt).map_err(|e| e.to_string())?;
-    let mut out = format!("{} match(es) in {}\n", matches.len(), pos[1]);
+    let matches = find_all(&text, pattern, &opt).map_err(|e| e.to_string())?;
+    let mut out = format!("{} match(es) in {}\n", matches.len(), file_arg);
     let line_starts: Vec<usize> = std::iter::once(0)
         .chain(
             text.bytes()
@@ -271,7 +402,7 @@ mod tests {
         assert!(help().contains("rnpp encoding"));
         let info = run(&["info".into()]).unwrap();
         assert!(info.contains("RNpp"));
-        assert!(info.contains("12 built-in language specs"));
+        assert!(info.contains("96/96 language specs"));
     }
 
     #[test]

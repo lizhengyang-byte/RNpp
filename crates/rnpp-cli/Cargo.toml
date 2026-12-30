@@ -14,3 +14,5 @@ npp-edit = { path = "../npp-edit" }
 npp-search = { path = "../npp-search" }
 npp-lexers = { path = "../npp-lexers" }
 npp-ui = { path = "../npp-ui" }
+memmap2 = "0.9"
+memchr = "2"
