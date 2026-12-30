@@ -415,22 +415,34 @@ impl ShellState {
             }
             idm::IDM_FILE_OPEN => Dispatch::NeedsDialog("open-file"),
             idm::IDM_FILE_SAVE => {
-                let needs_path = self.active_tab().is_some_and(|t| t.path.is_none());
-                if needs_path {
-                    Dispatch::NeedsDialog("save-as")
-                } else {
-                    if let Some(t) = self.active_tab_mut() {
-                        t.dirty = false;
-                    }
-                    Dispatch::Handled("Saved")
+                let idx = self.active;
+                match self.tabs.get_mut(idx) {
+                    None => Dispatch::Handled("No document"),
+                    Some(t) if t.path.is_none() => Dispatch::NeedsDialog("save-as"),
+                    Some(t) => match t.editor.document_mut().save() {
+                        Ok(()) => {
+                            t.dirty = false;
+                            Dispatch::Handled("Saved")
+                        }
+                        Err(_) => Dispatch::Handled("Save failed"),
+                    },
                 }
             }
             idm::IDM_FILE_SAVEAS => Dispatch::NeedsDialog("save-as"),
             idm::IDM_FILE_SAVEALL => {
+                let mut failed = false;
                 for t in &mut self.tabs {
-                    t.dirty = false;
+                    if t.dirty && t.path.is_some() && t.editor.document_mut().save().is_err() {
+                        failed = true;
+                    } else if t.path.is_some() {
+                        t.dirty = false;
+                    }
                 }
-                Dispatch::Handled("All saved")
+                Dispatch::Handled(if failed {
+                    "Some files failed to save"
+                } else {
+                    "All saved"
+                })
             }
             idm::IDM_FILE_CLOSE => match self.close_tab(self.active, false) {
                 CloseResult::ConfirmDirty { .. } => Dispatch::NeedsDialog("confirm-close"),
@@ -1244,7 +1256,11 @@ mod tests {
             Dispatch::NeedsDialog("confirm-close")
         );
         s.dispatch(idm::IDM_FILE_SAVEALL);
-        assert!(!s.tabs[0].dirty);
+        assert!(
+            s.tabs[0].dirty,
+            "untitled dirty tab cannot be saved without a path"
+        );
+        s.set_dirty(0, false);
         assert_eq!(s.dispatch(idm::IDM_FILE_CLOSE), Dispatch::Handled("Closed"));
     }
 

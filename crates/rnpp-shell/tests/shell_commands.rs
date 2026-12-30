@@ -152,3 +152,22 @@ fn command_coverage_report() {
     eprintln!("IDM covered (Handled/NeedsDialog): {handled}/531");
     assert!(handled >= 200, "coverage too low: {handled}");
 }
+
+#[test]
+fn save_writes_document_bytes_and_clears_dirty() {
+    let dir = std::env::temp_dir().join(format!("rnpp-shell-save-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("t.txt");
+    std::fs::write(&path, "hello\n").unwrap();
+    let mut s = ShellState::new();
+    s.open_tab(path.to_str().unwrap(), "Normal");
+    s.active_tab_mut().unwrap().editor.select_all();
+    s.clipboard = "héllo\r\nworld".into();
+    s.dispatch(idm::IDM_EDIT_PASTE);
+    assert!(s.active_tab().unwrap().dirty);
+    let out = s.dispatch(idm::IDM_FILE_SAVE);
+    assert_eq!(out, Dispatch::Handled("Saved"));
+    assert!(!s.active_tab().unwrap().dirty);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "héllo\r\nworld");
+    let _ = std::fs::remove_dir_all(&dir);
+}
