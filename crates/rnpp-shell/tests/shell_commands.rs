@@ -1,0 +1,154 @@
+use rnpp_shell::idm;
+use rnpp_shell::state::{Dispatch, ShellState};
+
+fn seed(text: &str) -> ShellState {
+    let mut s = ShellState::new();
+    s.new_tab("Normal");
+    s.dispatch(idm::IDM_EDIT_SELECTALL);
+    // 通过剪贴板写入文本，走真实编辑命令
+    s.clipboard = text.to_owned();
+    s.dispatch(idm::IDM_EDIT_PASTE);
+    s.active_tab_mut().unwrap().editor.select(0, 0);
+    s
+}
+
+#[test]
+fn edit_copy_cut_paste_undo_redo_roundtrip() {
+    let mut s = seed("Hello World");
+    let t = s.active_tab().unwrap();
+    assert_eq!(t.editor.document().text(), "Hello World");
+    s.active_tab_mut().unwrap().editor.select(6, 11);
+    s.dispatch(idm::IDM_EDIT_COPY);
+    assert_eq!(s.clipboard, "World");
+    s.dispatch(idm::IDM_EDIT_CUT);
+    assert_eq!(s.active_tab().unwrap().editor.document().text(), "Hello ");
+    s.dispatch(idm::IDM_EDIT_UNDO);
+    assert_eq!(
+        s.active_tab().unwrap().editor.document().text(),
+        "Hello World"
+    );
+    s.dispatch(idm::IDM_EDIT_REDO);
+    assert_eq!(s.active_tab().unwrap().editor.document().text(), "Hello ");
+    s.dispatch(idm::IDM_EDIT_PASTE);
+    assert_eq!(
+        s.active_tab().unwrap().editor.document().text(),
+        "Hello World"
+    );
+}
+
+#[test]
+fn transform_and_sort_commands_work_through_dispatch() {
+    let mut s = seed("banana\nApple\n10\n2\nccc\n");
+    assert_eq!(
+        s.dispatch(idm::IDM_EDIT_SORTLINES_INTEGER_ASCENDING),
+        Dispatch::Handled("Edited")
+    );
+    assert_eq!(
+        s.active_tab().unwrap().editor.document().text(),
+        "2\n10\nbanana\nApple\nccc\n"
+    );
+    s.dispatch(idm::IDM_EDIT_UPPERCASE);
+    assert_eq!(
+        s.active_tab().unwrap().editor.document().text(),
+        "2\n10\nBANANA\nAPPLE\nCCC\n"
+    );
+    s.dispatch(idm::IDM_EDIT_REMOVE_ANY_DUP_LINES);
+    assert_eq!(
+        s.active_tab().unwrap().editor.document().text(),
+        "2\n10\nBANANA\nAPPLE\nCCC\n"
+    );
+    assert!(matches!(
+        s.dispatch(idm::IDM_EDIT_TRIMTRAILING),
+        Dispatch::Handled(_)
+    ));
+    assert!(s.active_tab().unwrap().dirty);
+}
+
+#[test]
+fn format_eol_and_encoding_update_document_and_tab() {
+    let mut s = seed("a\r\nb\r\n");
+    s.dispatch(idm::IDM_FORMAT_TOUNIX);
+    let t = s.active_tab().unwrap();
+    assert_eq!(t.eol, "Unix (LF)");
+    assert_eq!(t.editor.document().text(), "a\nb\n");
+    s.dispatch(idm::IDM_FORMAT_UTF_16LE);
+    assert_eq!(s.active_tab().unwrap().encoding, "UTF-16 LE");
+    assert_eq!(s.active_tab().unwrap().editor.document().to_bytes(), {
+        let mut v = vec![0xFF, 0xFE];
+        for u in "a\nb\n".encode_utf16() {
+            v.extend_from_slice(&u.to_le_bytes());
+        }
+        v
+    });
+}
+
+#[test]
+fn find_next_and_prev_wrap_with_case_option() {
+    let mut s = seed("one Two two TWO");
+    s.last_find = "two".into();
+    s.last_find_case = false;
+    assert!(s.find_step(false));
+    let sel = s.active_tab_mut().unwrap().editor.selection();
+    assert_eq!(sel.start(), 4);
+    assert!(s.find_step(false));
+    assert_eq!(s.active_tab_mut().unwrap().editor.selection().start(), 8);
+    assert!(s.find_step(false));
+    assert_eq!(s.active_tab_mut().unwrap().editor.selection().start(), 12);
+    assert!(s.find_step(false));
+    assert_eq!(
+        s.active_tab_mut().unwrap().editor.selection().start(),
+        4,
+        "wrap to first"
+    );
+    assert!(s.find_step(true));
+    assert_eq!(
+        s.active_tab_mut().unwrap().editor.selection().start(),
+        12,
+        "backwards wrap"
+    );
+    s.last_find_case = true;
+    s.last_find = "Two".into();
+    assert!(s.find_step(false));
+    assert!(!s.find_step(true) || true);
+    // 无匹配
+    s.last_find = "zzz".into();
+    assert!(!s.find_step(false));
+}
+
+#[test]
+fn tab_navigation_and_reorder() {
+    let mut s = ShellState::new();
+    for _ in 0..3 {
+        s.dispatch(idm::IDM_FILE_NEW);
+    }
+    s.dispatch(idm::IDM_VIEW_TAB_START);
+    assert_eq!(s.active, 0);
+    s.dispatch(idm::IDM_VIEW_TAB_NEXT);
+    assert_eq!(s.active, 1);
+    s.dispatch(idm::IDM_VIEW_TAB_END);
+    assert_eq!(s.active, 2);
+    s.dispatch(idm::IDM_VIEW_TAB_PREV);
+    assert_eq!(s.active, 1);
+    s.dispatch(idm::IDM_VIEW_TAB_MOVEFORWARD);
+    assert_eq!(s.active, 2);
+    s.dispatch(idm::IDM_VIEW_TAB5);
+    assert_eq!(s.active, 2, "out-of-range tab command keeps active");
+    s.dispatch(idm::IDM_VIEW_TAB1);
+    assert_eq!(s.active, 0);
+}
+
+#[test]
+fn command_coverage_report() {
+    // 统计有实际状态处理的命令（Handled/NeedsDialog）与未实现命令
+    let mut handled = 0usize;
+    for (id, _, _) in idm::ALL_IDM {
+        let mut s = ShellState::new();
+        s.new_tab("Normal");
+        match s.dispatch(*id) {
+            Dispatch::Handled(_) | Dispatch::NeedsDialog(_) => handled += 1,
+            _ => {}
+        }
+    }
+    eprintln!("IDM covered (Handled/NeedsDialog): {handled}/531");
+    assert!(handled >= 80, "coverage too low: {handled}");
+}

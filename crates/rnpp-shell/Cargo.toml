@@ -6,3 +6,6 @@ license.workspace = true
 
 [dependencies]
 npp-ui = { path = "../npp-ui" }
+npp-doc = { path = "../npp-doc" }
+npp-edit = { path = "../npp-edit" }
+npp-search = { path = "../npp-search" }

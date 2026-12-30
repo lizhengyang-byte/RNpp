@@ -638,7 +638,13 @@ impl Document {
     }
 
     pub fn convert_eol(&mut self, eol: Eol) -> Result<(), DocError> {
-        if self.eol == eol {
+        let raw_probe = self.table.to_string();
+        let already_uniform = match eol {
+            Eol::Lf => !raw_probe.contains('\r'),
+            Eol::Cr => !raw_probe.contains("\r\n") && !raw_probe.contains('\n'),
+            Eol::CrLf => !raw_probe.replace("\r\n", "").contains(['\r', '\n']),
+        };
+        if self.eol == eol && already_uniform {
             return Ok(());
         }
         let normalized = {
