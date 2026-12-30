@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<NotepadPlus>
+    <Session activeView="0" sessionName="rnpp-session-sample">
+        <mainView activeIndex="1">
+            <File firstVisibleLine="0" xOffset="0" scrollTop="0" scrollLeft="0" filename="C:\work\alpha.rs" backupFilePath="" originalFileLastModifTimestamp="0" originalFileLastModifTimestampHigh="0" mapType="0" encoding="1" userReadOnly="no" originalFileLastModifTimestampHigh="0" />
+            <File firstVisibleLine="12" xOffset="0" scrollTop="12" scrollLeft="0" filename="C:\work\beta.cpp" backupFilePath="" originalFileLastModifTimestamp="0" originalFileLastModifTimestampHigh="0" mapType="0" encoding="1" userReadOnly="no" />
+        </mainView>
+        <subView activeIndex="0">
+            <File firstVisibleLine="0" xOffset="0" scrollTop="0" scrollLeft="0" filename="C:\work\gamma.md" backupFilePath="" originalFileLastModifTimestamp="0" originalFileLastModifTimestampHigh="0" mapType="0" encoding="1" userReadOnly="no" />
+        </subView>
+    </Session>
+</NotepadPlus>

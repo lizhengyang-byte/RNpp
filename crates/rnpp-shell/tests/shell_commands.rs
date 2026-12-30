@@ -139,18 +139,26 @@ fn tab_navigation_and_reorder() {
 
 #[test]
 fn command_coverage_report() {
-    // 统计有实际状态处理的命令（Handled/NeedsDialog）与未实现命令
+    // G3 口径：只有 Dispatch::Handled（真实状态处理）才算通过；NeedsDialog/
+    // NotImplemented 不计入功能通过率。
     let mut handled = 0usize;
+    let mut dialog = 0usize;
+    let mut notimpl = 0usize;
     for (id, _, _) in idm::ALL_IDM {
         let mut s = ShellState::new();
         s.new_tab("Normal");
         match s.dispatch(*id) {
-            Dispatch::Handled(_) | Dispatch::NeedsDialog(_) => handled += 1,
-            _ => {}
+            Dispatch::Handled(_) => handled += 1,
+            Dispatch::NeedsDialog(_) => dialog += 1,
+            Dispatch::NotImplemented => notimpl += 1,
+            Dispatch::Unknown => {}
         }
     }
-    eprintln!("IDM covered (Handled/NeedsDialog): {handled}/531");
-    assert!(handled >= 500, "coverage too low: {handled}");
+    let total = idm::ALL_IDM.len();
+    eprintln!("G3 baseline: Handled={handled}/{total} ({:.1}%), NeedsDialog={dialog}, NotImplemented={notimpl}",
+        handled as f64 * 100.0 / total as f64);
+    assert_eq!(total, 531);
+    assert!(handled >= 478, "G3 requires >=90% of 531 handled, got {handled}");
 }
 
 #[test]

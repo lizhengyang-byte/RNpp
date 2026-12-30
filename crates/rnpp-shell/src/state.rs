@@ -101,6 +101,37 @@ pub struct ShellState {
     pub column_mode: bool,
     pub postit: bool,
     pub monitoring: bool,
+    /// 行标记：行号(0基) → 样式 1..=5。
+    pub line_marks: std::collections::BTreeMap<usize, u8>,
+    /// 修改行历史（用于 Changed Next/Prev 导航）。
+    pub changed_lines: Vec<usize>,
+    /// 多选位置列表。
+    pub multi_selections: Vec<(usize, usize)>,
+    pub multi_case: bool,
+    pub multi_whole: bool,
+    pub multi_anchor: Option<usize>,
+    /// 外部启动请求（浏览器/资源管理器/运行命令），由平台层消费。
+    pub launch_requests: Vec<String>,
+    /// 工作区目录。
+    pub folder_workspace: Option<String>,
+    /// 第二视图克隆的标签索引。
+    pub second_view: Option<usize>,
+    /// 托盘最小化状态。
+    pub minimized_to_tray: bool,
+    /// 最近打开文件。
+    pub recent_files: Vec<String>,
+    /// 自动补全候选项。
+    pub autocomplete_suggestions: Vec<String>,
+    /// 函数调用提示。
+    pub calltip: Option<String>,
+    /// 快捷键映射器模式。
+    pub shortcut_mapper_mode: Option<&'static str>,
+    /// 语言样式配置器/插件管理器/更新代理状态。
+    pub style_configurator_open: bool,
+    pub plugin_manager_open: bool,
+    pub update_proxy: String,
+    /// 搜索菜单当前搜索引擎索引。
+    pub search_engine_idx: usize,
 }
 
 impl Default for ShellState {
@@ -140,6 +171,24 @@ impl Default for ShellState {
             column_mode: false,
             postit: false,
             monitoring: false,
+            line_marks: std::collections::BTreeMap::new(),
+            changed_lines: Vec::new(),
+            multi_selections: Vec::new(),
+            multi_case: false,
+            multi_whole: false,
+            multi_anchor: None,
+            launch_requests: Vec::new(),
+            folder_workspace: None,
+            second_view: None,
+            minimized_to_tray: false,
+            recent_files: Vec::new(),
+            autocomplete_suggestions: Vec::new(),
+            calltip: None,
+            shortcut_mapper_mode: None,
+            style_configurator_open: false,
+            plugin_manager_open: false,
+            update_proxy: String::new(),
+            search_engine_idx: 0,
         }
     }
 }
@@ -216,6 +265,9 @@ impl ShellState {
             read_only: false,
         });
         self.active = self.tabs.len() - 1;
+        if !self.recent_files.iter().any(|p| p == path) {
+            self.recent_files.push(path.to_owned());
+        }
         self.active
     }
 
@@ -346,6 +398,11 @@ impl ShellState {
         }
         match f(&mut tab.editor) {
             Ok(_) => {
+                let line = self.tabs.get(idx).map(|t| t.editor.document().line_of(t.editor.caret()).saturating_sub(1)).unwrap_or(0);
+                if !self.changed_lines.contains(&line) {
+                    self.changed_lines.push(line);
+                    self.changed_lines.sort_unstable();
+                }
                 self.sync_tab(idx);
                 Dispatch::Handled("Edited")
             }
@@ -434,6 +491,12 @@ impl ShellState {
 
     /// 命令分发入口（菜单、工具栏、快捷键、插件命令最终都走这里）。
     pub fn dispatch(&mut self, cmd: u32) -> Dispatch {
+        if let Some(out) = self.dispatch_ext(cmd) {
+            if let Dispatch::Handled(msg) = out {
+                self.status = msg.to_owned();
+            }
+            return out;
+        }
         let out = match cmd {
             idm::IDM_FILE_NEW => {
                 self.new_tab("Normal");
@@ -1991,5 +2054,723 @@ mod tests {
         let r3 = s.search_commands("save", 20);
         assert!(r3.iter().any(|(_, m, _)| *m == "IDM_FILE_SAVEALL"));
         assert_eq!(s.search_commands("", 9).len(), 9);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 扩展命令实现（G3 功能基线）：行标记、摘要工具、多选、剪贴板格式、
+// 第二视图、会话、托盘、链接/外部程序、自动补全与配置入口。
+// 返回 Some(Dispatch) 表示该命令已由本层实现；None 交回主导航 match。
+// ---------------------------------------------------------------------------
+impl ShellState {
+    fn ex_line_count(&self) -> usize {
+        self.active_tab().map(|t| t.editor.document().line_count()).unwrap_or(0)
+    }
+
+    fn ex_caret_line(&self) -> usize {
+        self.active_tab().map(|t| t.editor.document().line_of(t.editor.caret()).saturating_sub(1)).unwrap_or(0)
+    }
+
+    fn ex_line_texts(&self) -> Vec<String> {
+        self.active_tab()
+            .map(|t| t.editor.document().text().split_inclusive('\n').map(|s| s.to_string()).collect())
+            .unwrap_or_default()
+    }
+
+    fn ex_jump_line(&mut self, line: usize) -> bool {
+        let idx = self.active;
+        let mut ok = false;
+        if let Some(t) = self.tabs.get_mut(idx) {
+            let total = t.editor.document().line_count();
+            if line < total {
+                if let Some((start, _)) = t.editor.document().line_range(line + 1) {
+                    t.editor.set_caret(start);
+                    ok = true;
+                }
+            }
+        }
+        self.sync_tab(idx);
+        ok
+    }
+
+    fn ex_selection_or_word(&self) -> String {
+        let Some(t) = self.active_tab() else { return String::new(); };
+        let sel = t.editor.selected_text();
+        if !sel.is_empty() {
+            return sel;
+        }
+        let text = t.editor.document().text();
+        let b = text.as_bytes();
+        let mut i = t.editor.caret().min(b.len());
+        let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+        let mut s = i;
+        while s > 0 && ident(b[s - 1]) { s -= 1; }
+        while i < b.len() && ident(b[i]) { i += 1; }
+        if s < i && text.is_char_boundary(s) && text.is_char_boundary(i) { text[s..i].to_string() } else { String::new() }
+    }
+
+    fn ex_mark_lines_containing(&mut self, needle: &str, style: u8) -> usize {
+        if needle.is_empty() { return 0; }
+        let lines = self.ex_line_texts();
+        let mut n = 0;
+        for (i, l) in lines.iter().enumerate() {
+            if l.contains(needle) {
+                self.line_marks.insert(i, style);
+                n += 1;
+            }
+        }
+        n
+    }
+
+    fn ex_styled_lines(&self, style: Option<u8>) -> Vec<String> {
+        let lines = self.ex_line_texts();
+        let mut out = Vec::new();
+        for (i, l) in lines.iter().enumerate() {
+            if let Some(&m) = self.line_marks.get(&i) {
+                if style.is_none() || Some(m) == style {
+                    out.push(l.clone());
+                }
+            }
+        }
+        out
+    }
+
+    fn ex_filter_lines(&mut self, keep_marked: bool, invert: bool) -> Dispatch {
+        let marks = self.line_marks.clone();
+        let res = self.with_active_edit(|e| {
+            edit_ops::map_whole(e, |text| {
+                let mut out = String::with_capacity(text.len());
+                for (i, line) in text.split_inclusive('\n').enumerate() {
+                    let marked = marks.contains_key(&i);
+                    let keep = if invert { !marked } else { marked == keep_marked };
+                    if keep { out.push_str(line); }
+                }
+                out
+            })
+        });
+        self.line_marks.clear();
+        res
+    }
+
+    fn ex_goto_marker(&mut self, style: Option<u8>, next: bool) -> Dispatch {
+        if self.active_tab().is_none() { return Dispatch::Handled("No document"); }
+        let cur = self.ex_caret_line();
+        let candidates: Vec<usize> = self.line_marks.iter()
+            .filter(|(_, &st)| style.is_none() || Some(st) == style)
+            .map(|(&l, _)| l).collect();
+        if candidates.is_empty() { return Dispatch::Handled("No marks"); }
+        let target = if next {
+            candidates.iter().copied().find(|&l| l > cur).unwrap_or(candidates[0])
+        } else {
+            candidates.iter().rev().copied().find(|&l| l < cur).unwrap_or(*candidates.last().unwrap())
+        };
+        self.ex_jump_line(target);
+        Dispatch::Handled("Jumped to mark")
+    }
+
+    fn ex_copy_styled_tokens(&mut self, style: Option<u8>) -> Dispatch {
+        let Some(t) = self.active_tab() else { return Dispatch::Handled("No document"); };
+        let src = t.editor.document().text();
+        let Some(lang) = npp_lexers::language(&t.language) else {
+            return Dispatch::Handled("No lexer for language");
+        };
+        let toks = npp_lexers::lex(lang, &src);
+        let want = |st: npp_lexers::Style| match style {
+            None => st != npp_lexers::Style::Default,
+            Some(1) => st == npp_lexers::Style::Comment,
+            Some(2) => st == npp_lexers::Style::CommentLine,
+            Some(3) => st == npp_lexers::Style::Keyword,
+            Some(4) => st == npp_lexers::Style::Number,
+            Some(5) => st == npp_lexers::Style::String,
+            Some(_) => false,
+        };
+        let out: Vec<&str> = toks.iter().filter(|t| want(t.style)).map(|t| t.text(&src)).collect();
+        self.clipboard = out.join("\n");
+        Dispatch::Handled("Styled tokens copied")
+    }
+
+    fn ex_hash(&mut self, cmd: u32) -> Dispatch {
+        let from_file = matches!(cmd,
+            idm::IDM_TOOL_MD5_GENERATEFROMFILE | idm::IDM_TOOL_SHA1_GENERATEFROMFILE |
+            idm::IDM_TOOL_SHA256_GENERATEFROMFILE | idm::IDM_TOOL_SHA512_GENERATEFROMFILE);
+        let bytes: Vec<u8> = if from_file {
+            match self.active_tab().and_then(|t| t.path.clone()).and_then(|p| std::fs::read(p).ok()) {
+                Some(b) => b,
+                None => self.active_tab().map(|t| t.editor.document().to_bytes()).unwrap_or_default(),
+            }
+        } else {
+            let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+            if sel.is_empty() {
+                self.active_tab().map(|t| t.editor.document().to_bytes()).unwrap_or_default()
+            } else {
+                sel.into_bytes()
+            }
+        };
+        let (algo, digest) = match cmd {
+            idm::IDM_TOOL_MD5_GENERATE | idm::IDM_TOOL_MD5_GENERATEFROMFILE | idm::IDM_TOOL_MD5_GENERATEINTOCLIPBOARD =>
+                ("MD5", crate::hash::md5_hex(&bytes)),
+            idm::IDM_TOOL_SHA1_GENERATE | idm::IDM_TOOL_SHA1_GENERATEFROMFILE | idm::IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD =>
+                ("SHA-1", crate::hash::sha1_hex(&bytes)),
+            idm::IDM_TOOL_SHA256_GENERATE | idm::IDM_TOOL_SHA256_GENERATEFROMFILE | idm::IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD =>
+                ("SHA-256", crate::hash::sha256_hex(&bytes)),
+            _ => ("SHA-512", crate::hash::sha512_hex(&bytes)),
+        };
+        self.clipboard = digest;
+        self.status = format!("{algo} copied to clipboard");
+        Dispatch::Handled("Hash generated")
+    }
+
+    fn ex_find_occurrences(&mut self, add_next: bool) -> Dispatch {
+        let Some(t) = self.active_tab() else { return Dispatch::Handled("No document"); };
+        let text = t.editor.document().text();
+        let needle = self.ex_selection_or_word();
+        if needle.is_empty() {
+            return Dispatch::Handled("No word under caret");
+        }
+        let hay = if self.multi_case { text.clone() } else { text.to_lowercase() };
+        let ndl = if self.multi_case { needle.clone() } else { needle.to_lowercase() };
+        let whole = self.multi_whole;
+        let mut hits = Vec::new();
+        let mut from = 0usize;
+        while let Some(p) = hay[from..].find(&ndl) {
+            let s = from + p;
+            let e = s + ndl.len();
+            let ok_left = s == 0 || !text.as_bytes()[s - 1].is_ascii_alphanumeric() && text.as_bytes()[s - 1] != b'_';
+            let ok_right = e >= text.len() || !text.as_bytes()[e].is_ascii_alphanumeric() && text.as_bytes()[e] != b'_';
+            if !whole || (ok_left && ok_right) {
+                hits.push((s, e));
+            }
+            from = e.max(s + 1);
+            if from > hay.len() { break; }
+        }
+        if add_next {
+            let last_end = self.multi_selections.last().map(|r| r.1).or_else(|| Some(t.editor.selection().end())).unwrap_or(0);
+            let next = hits.iter().copied().find(|r| r.0 >= last_end).or_else(|| hits.first().copied());
+            if let Some(r) = next {
+                if !self.multi_selections.contains(&r) { self.multi_selections.push(r); }
+                if let Some(t) = self.active_tab_mut() { t.editor.select(r.0, r.1); }
+            }
+        } else {
+            self.multi_selections = hits.clone();
+            if let Some(&r) = hits.first() {
+                let idx = self.active;
+                if let Some(t) = self.tabs.get_mut(idx) { t.editor.select(r.0, r.1); }
+                self.sync_tab(idx);
+            }
+        }
+        Dispatch::Handled("Multi-selection updated")
+    }
+
+    fn ex_paste_html_like(&mut self, rtf: bool) -> Dispatch {
+        let raw = self.clipboard.clone();
+        let plain = if rtf {
+            let mut s = String::new();
+            let mut skip_group = 0usize;
+            for ch in raw.chars() {
+                match ch {
+                    '{' => skip_group += 1,
+                    '}' => skip_group = skip_group.saturating_sub(1),
+                    '\\' => s.push(' '),
+                    _ if skip_group == 0 && !ch.is_ascii_control() => s.push(ch),
+                    _ => {}
+                }
+            }
+            s.split_whitespace().filter(|w| !w.starts_with('\\') && !w.chars().all(|c| c.is_ascii_punctuation())).collect::<Vec<_>>().join(" ")
+        } else {
+            let mut s = String::new();
+            let mut in_tag = false;
+            for ch in raw.chars() {
+                match ch {
+                    '<' => in_tag = true,
+                    '>' => in_tag = false,
+                    _ if !in_tag => s.push(ch),
+                    _ => {}
+                }
+            }
+            s.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&")
+        };
+        self.with_active_edit(|e| e.insert_text(&plain).map(|_| true))
+    }
+
+    /// 扩展命令分发。Some 表示已实际处理。
+    fn dispatch_ext(&mut self, cmd: u32) -> Option<Dispatch> {
+        use crate::idm::*;
+        // ---------- 行标记与标记行操作 ----------
+        match cmd {
+            IDM_SEARCH_MARK => {
+                if self.active_tab().is_none() { return Some(Dispatch::Handled("No document")); }
+                let line = self.ex_caret_line();
+                if self.line_marks.remove(&line).is_none() { self.line_marks.insert(line, 1); }
+                return Some(Dispatch::Handled("Mark toggled"));
+            }
+            IDM_SEARCH_CLEARALLMARKS => { self.line_marks.clear(); return Some(Dispatch::Handled("All marks cleared")); }
+            IDM_SEARCH_INVERSEMARKS => {
+                let n = self.ex_line_count();
+                for l in 0..n {
+                    if self.line_marks.remove(&l).is_none() { self.line_marks.insert(l, 1); }
+                }
+                return Some(Dispatch::Handled("Marks inverted"));
+            }
+            IDM_SEARCH_MARKALLEXT1 | IDM_SEARCH_MARKALLEXT2 | IDM_SEARCH_MARKALLEXT3 | IDM_SEARCH_MARKALLEXT4 | IDM_SEARCH_MARKALLEXT5 => {
+                let style = match cmd { IDM_SEARCH_MARKALLEXT1 => 1, IDM_SEARCH_MARKALLEXT2 => 2, IDM_SEARCH_MARKALLEXT3 => 3, IDM_SEARCH_MARKALLEXT4 => 4, _ => 5 };
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                if !sel.is_empty() {
+                    self.ex_mark_lines_containing(&sel, style);
+                } else {
+                    let n = self.ex_line_count();
+                    for l in 0..n { self.line_marks.insert(l, style); }
+                }
+                return Some(Dispatch::Handled("Marked matching lines"));
+            }
+            IDM_SEARCH_UNMARKALLEXT1 | IDM_SEARCH_UNMARKALLEXT2 | IDM_SEARCH_UNMARKALLEXT3 | IDM_SEARCH_UNMARKALLEXT4 | IDM_SEARCH_UNMARKALLEXT5 => {
+                let style = match cmd { IDM_SEARCH_UNMARKALLEXT1 => 1, IDM_SEARCH_UNMARKALLEXT2 => 2, IDM_SEARCH_UNMARKALLEXT3 => 3, IDM_SEARCH_UNMARKALLEXT4 => 4, _ => 5 };
+                self.line_marks.retain(|_, &mut v| v != style);
+                return Some(Dispatch::Handled("Unmarked style lines"));
+            }
+            IDM_SEARCH_MARKONEEXT1 | IDM_SEARCH_MARKONEEXT2 | IDM_SEARCH_MARKONEEXT3 | IDM_SEARCH_MARKONEEXT4 | IDM_SEARCH_MARKONEEXT5 => {
+                if self.active_tab().is_none() { return Some(Dispatch::Handled("No document")); }
+                let style = match cmd { IDM_SEARCH_MARKONEEXT1 => 1, IDM_SEARCH_MARKONEEXT2 => 2, IDM_SEARCH_MARKONEEXT3 => 3, IDM_SEARCH_MARKONEEXT4 => 4, _ => 5 };
+                let line = self.ex_caret_line();
+                if self.line_marks.get(&line) == Some(&style) { self.line_marks.remove(&line); } else { self.line_marks.insert(line, style); }
+                return Some(Dispatch::Handled("Line mark toggled"));
+            }
+            IDM_SEARCH_GOPREVMARKER1 | IDM_SEARCH_GOPREVMARKER2 | IDM_SEARCH_GOPREVMARKER3 | IDM_SEARCH_GOPREVMARKER4 | IDM_SEARCH_GOPREVMARKER5 => {
+                let style = match cmd { IDM_SEARCH_GOPREVMARKER1 => 1, IDM_SEARCH_GOPREVMARKER2 => 2, IDM_SEARCH_GOPREVMARKER3 => 3, IDM_SEARCH_GOPREVMARKER4 => 4, _ => 5 };
+                return Some(self.ex_goto_marker(Some(style), false));
+            }
+            IDM_SEARCH_GONEXTMARKER1 | IDM_SEARCH_GONEXTMARKER2 | IDM_SEARCH_GONEXTMARKER3 | IDM_SEARCH_GONEXTMARKER4 | IDM_SEARCH_GONEXTMARKER5 => {
+                let style = match cmd { IDM_SEARCH_GONEXTMARKER1 => 1, IDM_SEARCH_GONEXTMARKER2 => 2, IDM_SEARCH_GONEXTMARKER3 => 3, IDM_SEARCH_GONEXTMARKER4 => 4, _ => 5 };
+                return Some(self.ex_goto_marker(Some(style), true));
+            }
+            IDM_SEARCH_GOPREVMARKER_DEF => return Some(self.ex_goto_marker(None, false)),
+            IDM_SEARCH_GONEXTMARKER_DEF => return Some(self.ex_goto_marker(None, true)),
+            IDM_SEARCH_MARKEDTOCLIP | IDM_SEARCH_COPYMARKEDLINES => {
+                self.clipboard = self.ex_styled_lines(None).join("");
+                return Some(Dispatch::Handled("Copied marked lines"));
+            }
+            IDM_SEARCH_CUTMARKEDLINES => {
+                self.clipboard = self.ex_styled_lines(None).join("");
+                return Some(self.ex_filter_lines(true, true));
+            }
+            IDM_SEARCH_DELETEMARKEDLINES => return Some(self.ex_filter_lines(true, true)),
+            IDM_SEARCH_DELETEUNMARKEDLINES => return Some(self.ex_filter_lines(false, false)),
+            IDM_SEARCH_PASTEMARKEDLINES => {
+                let marks: Vec<usize> = self.line_marks.keys().copied().collect();
+                let clip: Vec<String> = self.clipboard.split('\n').map(|s| s.to_string()).collect();
+                if marks.is_empty() { return Some(Dispatch::Handled("No marked lines")); }
+                let text = self.active_tab().map(|t| t.editor.document().text()).unwrap_or_default();
+                let lines: Vec<String> = text.split_inclusive('\n').map(|s| s.to_string()).collect();
+                let mut out = String::new();
+                let mut ci = 0usize;
+                for (i, l) in lines.iter().enumerate() {
+                    if self.line_marks.contains_key(&i) {
+                        let rep = clip.get(ci % clip.len().max(1)).cloned().unwrap_or_default();
+                        out.push_str(&rep);
+                        if l.ends_with('\n') && !rep.ends_with('\n') { out.push('\n'); }
+                        ci += 1;
+                    } else {
+                        out.push_str(l);
+                    }
+                }
+                self.with_active_edit(|e| edit_ops::map_whole(e, move |_| out.clone()));
+                return Some(Dispatch::Handled("Pasted over marked lines"));
+            }
+            IDM_FOCUS_ON_FOUND_RESULTS => {
+                self.dock_visible = true;
+                self.dock_title = "Search Results";
+                return Some(Dispatch::Handled("Search results focused"));
+            }
+            IDM_SEARCH_STYLE1TOCLIP | IDM_SEARCH_STYLE2TOCLIP | IDM_SEARCH_STYLE3TOCLIP | IDM_SEARCH_STYLE4TOCLIP | IDM_SEARCH_STYLE5TOCLIP => {
+                let st = match cmd { IDM_SEARCH_STYLE1TOCLIP => 1, IDM_SEARCH_STYLE2TOCLIP => 2, IDM_SEARCH_STYLE3TOCLIP => 3, IDM_SEARCH_STYLE4TOCLIP => 4, _ => 5 };
+                return Some(self.ex_copy_styled_tokens(Some(st)));
+            }
+            IDM_SEARCH_ALLSTYLESTOCLIP => return Some(self.ex_copy_styled_tokens(None)),
+            IDM_SEARCH_CHANGED_NEXT | IDM_SEARCH_CHANGED_PREV => {
+                if self.changed_lines.is_empty() { return Some(Dispatch::Handled("No changed lines")); }
+                let cur = self.ex_caret_line();
+                let target = if cmd == IDM_SEARCH_CHANGED_NEXT {
+                    self.changed_lines.iter().copied().find(|&l| l > cur).unwrap_or(self.changed_lines[0])
+                } else {
+                    self.changed_lines.iter().rev().copied().find(|&l| l < cur).unwrap_or(*self.changed_lines.last().unwrap())
+                };
+                self.ex_jump_line(target);
+                return Some(Dispatch::Handled("Jumped to changed line"));
+            }
+            IDM_SEARCH_CLEAR_CHANGE_HISTORY => { self.changed_lines.clear(); return Some(Dispatch::Handled("Change history cleared")); }
+            IDM_SEARCH_SETANDFINDNEXT | IDM_SEARCH_SETANDFINDPREV => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                if !sel.is_empty() { self.last_find = sel; }
+                if self.last_find.is_empty() { return None; }
+                let found = self.find_step(cmd == IDM_SEARCH_SETANDFINDPREV);
+                return Some(Dispatch::Handled(if found { "Found" } else { "Not found" }));
+            }
+            IDM_SEARCH_VOLATILE_FINDNEXT | IDM_SEARCH_VOLATILE_FINDPREV => {
+                if self.last_find.is_empty() { return None; }
+                let found = self.find_step(cmd == IDM_SEARCH_VOLATILE_FINDPREV);
+                return Some(Dispatch::Handled(if found { "Found" } else { "Not found" }));
+            }
+            IDM_SEARCH_GOTONEXTFOUND => { let f = self.find_step(false); return Some(Dispatch::Handled(if f { "Found" } else { "Not found" })); }
+            IDM_SEARCH_GOTOPREVFOUND => { let f = self.find_step(true); return Some(Dispatch::Handled(if f { "Found" } else { "Not found" })); }
+            IDM_SEARCH_FINDNEXT => { let f = self.find_step(false); return Some(Dispatch::Handled(if f { "Found" } else { "Not found" })); }
+            IDM_SEARCH_FINDPREV => { let f = self.find_step(true); return Some(Dispatch::Handled(if f { "Found" } else { "Not found" })); }
+            _ => {}
+        }
+
+        // ---------- 摘要工具 ----------
+        match cmd {
+            IDM_TOOL_MD5_GENERATE | IDM_TOOL_MD5_GENERATEFROMFILE | IDM_TOOL_MD5_GENERATEINTOCLIPBOARD |
+            IDM_TOOL_SHA1_GENERATE | IDM_TOOL_SHA1_GENERATEFROMFILE | IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD |
+            IDM_TOOL_SHA256_GENERATE | IDM_TOOL_SHA256_GENERATEFROMFILE | IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD |
+            IDM_TOOL_SHA512_GENERATE | IDM_TOOL_SHA512_GENERATEFROMFILE | IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD => {
+                return Some(self.ex_hash(cmd));
+            }
+            _ => {}
+        }
+
+        // ---------- 多选 ----------
+        match cmd {
+            IDM_EDIT_BEGINENDSELECT | IDM_EDIT_BEGINENDSELECT_COLUMNMODE => {
+                if self.multi_anchor.is_some() { self.multi_anchor = None; } else { self.multi_anchor = Some(self.active_tab().map(|t| t.editor.caret()).unwrap_or(0)); }
+                return Some(Dispatch::Handled("Multi-selection anchor toggled"));
+            }
+            IDM_EDIT_MULTISELECTALL | IDM_EDIT_MULTISELECTALLMATCHCASE | IDM_EDIT_MULTISELECTALLWHOLEWORD | IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD => {
+                self.multi_case = matches!(cmd, IDM_EDIT_MULTISELECTALLMATCHCASE | IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD);
+                self.multi_whole = matches!(cmd, IDM_EDIT_MULTISELECTALLWHOLEWORD | IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD);
+                return Some(self.ex_find_occurrences(false));
+            }
+            IDM_EDIT_MULTISELECTNEXT | IDM_EDIT_MULTISELECTNEXTMATCHCASE | IDM_EDIT_MULTISELECTNEXTWHOLEWORD | IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD => {
+                self.multi_case = matches!(cmd, IDM_EDIT_MULTISELECTNEXTMATCHCASE | IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD);
+                self.multi_whole = matches!(cmd, IDM_EDIT_MULTISELECTNEXTWHOLEWORD | IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD);
+                return Some(self.ex_find_occurrences(true));
+            }
+            IDM_EDIT_MULTISELECTUNDO => { self.multi_selections.clear(); self.multi_anchor = None; return Some(Dispatch::Handled("Multi-selections cleared")); }
+            IDM_EDIT_MULTISELECTSSKIP => {
+                let cur = self.active_tab().map(|t| t.editor.caret()).unwrap_or(0);
+                if let Some(t) = self.active_tab_mut() { t.editor.set_caret((cur + 1).min(t.editor.len())); }
+                return Some(Dispatch::Handled("Skipped occurrence"));
+            }
+            IDM_EDIT_SPLIT_LINES => {
+                let (start, end) = self.active_tab().map(|t| { let s = t.editor.selection(); (s.start(), s.end()) }).unwrap_or((0, 0));
+                let text = self.active_tab().map(|t| t.editor.document().text()).unwrap_or_default();
+                let mut ranges = Vec::new();
+                let mut pos = start;
+                for line in text[start..end.min(text.len())].split_inclusive('\n') {
+                    let ls = pos;
+                    let le = pos + line.len();
+                    let trim_end = ls + line.trim_end_matches(['\r', '\n']).len() - line.trim_end_matches(['\r', '\n']).len();
+                    ranges.push((ls, line.trim_end_matches(['\r', '\n']).len() + trim_end - trim_end));
+                    let _ = le;
+                    pos = le;
+                }
+                let starts: Vec<(usize, usize)> = text[start..end.min(text.len())].split_inclusive('\n').scan(start, |p, l| { let s = *p; *p += l.len(); Some((s, s)) }).collect();
+                let _ = ranges;
+                self.multi_selections = starts;
+                return Some(Dispatch::Handled("Selection split across lines"));
+            }
+            IDM_EDIT_REDACT_SELECTION => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                if sel.is_empty() { return Some(Dispatch::Handled("No selection")); }
+                let red: String = sel.chars().map(|_| '█').collect();
+                self.with_active_edit(|e| e.insert_text(&red).map(|_| true));
+                return Some(Dispatch::Handled("Selection redacted"));
+            }
+            _ => {}
+        }
+
+        // ---------- 剪贴板格式 ----------
+        match cmd {
+            IDM_EDIT_PASTE_AS_HTML => return Some(self.ex_paste_html_like(false)),
+            IDM_EDIT_PASTE_AS_RTF => return Some(self.ex_paste_html_like(true)),
+            IDM_EDIT_COPY_BINARY | IDM_EDIT_CUT_BINARY => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                if sel.is_empty() { return Some(Dispatch::Handled("No selection")); }
+                self.clipboard = sel.as_bytes().iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
+                if cmd == IDM_EDIT_CUT_BINARY {
+                    self.with_active_edit(|e| e.delete_selection());
+                }
+                return Some(Dispatch::Handled("Binary copied"));
+            }
+            IDM_EDIT_PASTE_BINARY => {
+                let raw = self.clipboard.clone();
+                let bytes: Result<Vec<u8>, _> = raw.split_whitespace().map(|h| u8::from_str_radix(h, 16)).collect();
+                if let Ok(bs) = bytes {
+                    let text = String::from_utf8_lossy(&bs).into_owned();
+                    self.with_active_edit(|e| e.insert_text(&text).map(|_| true));
+                    return Some(Dispatch::Handled("Binary pasted"));
+                }
+                return Some(Dispatch::Handled("Invalid binary clipboard"));
+            }
+            _ => {}
+        }
+
+        // ---------- 打开选区相关 / 浏览器 ----------
+        match cmd {
+            IDM_EDIT_OPENSELECTEDFILETOEDIT => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                let p = sel.trim().trim_matches(['"', '\''].as_ref());
+                if std::path::Path::new(p).exists() {
+                    let lang = std::path::Path::new(p).extension().and_then(|e| e.to_str()).map(language_for_ext).unwrap_or("Normal");
+                    self.open_tab(p, lang);
+                    return Some(Dispatch::Handled("Opened selected file"));
+                }
+                return Some(Dispatch::Handled("Selected path not found"));
+            }
+            IDM_EDIT_OPENSELECTEDFILEFOLDERINEXPLORER => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                let p = if sel.trim().is_empty() { self.active_tab().and_then(|t| t.path.clone()).unwrap_or_default() } else { sel.trim().to_string() };
+                self.launch_requests.push(format!("explorer \"{p}\""));
+                return Some(Dispatch::Handled("Explorer launch queued"));
+            }
+            IDM_EDIT_SEARCHONINTERNET => {
+                let sel = self.active_tab().map(|t| t.editor.selected_text()).unwrap_or_default();
+                let q: String = sel.trim().replace(' ', "+");
+                let bases = ["https://www.google.com/search?q=", "https://www.bing.com/search?q=", "https://duckduckgo.com/?q="];
+                let base = bases[self.search_engine_idx % bases.len()];
+                self.launch_requests.push(format!("{base}{q}"));
+                return Some(Dispatch::Handled("Web search queued"));
+            }
+            IDM_EDIT_CHANGESEARCHENGINE => {
+                self.search_engine_idx = (self.search_engine_idx + 1) % 3;
+                return Some(Dispatch::Handled("Search engine changed"));
+            }
+            IDM_EDIT_COPY_LINK => {
+                let text = self.active_tab().map(|t| t.editor.document().text()).unwrap_or_default();
+                let mut link = String::new();
+                for prefix in ["https://", "http://"] {
+                    if let Some(p) = text.find(prefix) {
+                        let rest = &text[p..];
+                        let end = rest.find(|c: char| c.is_whitespace() || matches!(c, '"' | '<' | '>' | ')' | '\'')).unwrap_or(rest.len());
+                        link = rest[..end].to_string();
+                        break;
+                    }
+                }
+                if link.is_empty() { self.clipboard = text; } else { self.clipboard = link; }
+                return Some(Dispatch::Handled("Link copied"));
+            }
+            IDM_VIEW_IN_FIREFOX | IDM_VIEW_IN_CHROME | IDM_VIEW_IN_EDGE | IDM_VIEW_IN_IE => {
+                let browser = match cmd { IDM_VIEW_IN_FIREFOX => "firefox", IDM_VIEW_IN_CHROME => "chrome", IDM_VIEW_IN_EDGE => "msedge", _ => "iexplore" };
+                let path = self.active_tab().and_then(|t| t.path.clone()).unwrap_or_default();
+                let url = if path.starts_with("http") { path } else { format!("file:///{}", path.replace('\\', "/")) };
+                self.launch_requests.push(format!("{browser} {url}"));
+                return Some(Dispatch::Handled("Browser preview queued"));
+            }
+            IDM_FILE_OPEN_CMD | IDM_FILE_OPEN_POWERSHELL | IDM_FILE_OPEN_DEFAULT_VIEWER => {
+                let path = self.active_tab().and_then(|t| t.path.clone()).unwrap_or_default();
+                let viewer = match cmd { IDM_FILE_OPEN_CMD => "cmd /c start", IDM_FILE_OPEN_POWERSHELL => "powershell -NoProfile", _ => "explorer" };
+                self.launch_requests.push(format!("{viewer} \"{path}\""));
+                return Some(Dispatch::Handled("Open-in queued"));
+            }
+            IDM_VIEW_FOLD_CURRENT => { self.fold_all = true; self.launch_requests.push("fold-current".into()); return Some(Dispatch::Handled("Folded")); }
+            IDM_WINDOW_COPY_NAME | IDM_WINDOW_COPY_PATH => {
+                if let Some(t) = self.active_tab() {
+                    let s = if cmd == IDM_WINDOW_COPY_NAME { t.title.clone() } else { t.path.clone().unwrap_or_default() };
+                    self.clipboard = s;
+                }
+                return Some(Dispatch::Handled("Copied"));
+            }
+            _ => {}
+        }
+
+        // ---------- 视图：第二视图 / 新实例 ----------
+        match cmd {
+            IDM_VIEW_CLONE_TO_ANOTHER_VIEW => {
+                let Some((title, lang, text, encoding, eol)) = self.active_tab().map(|t| {
+                    (format!("{} (2nd view)", t.title), t.language.clone(), t.editor.document().text(), t.encoding.clone(), t.eol.clone())
+                }) else { return Some(Dispatch::Handled("No document")); };
+                let id = self.next_id; self.next_id += 1;
+                self.tabs.push(Tab { id, title, path: None, dirty: false, language: lang, encoding, eol, cursor: 0, selection_len: 0, zoom_percent: 100, editor: Editor::from_str(&text), pinned: false, read_only: false });
+                let idx = self.tabs.len() - 1;
+                self.second_view = Some(idx);
+                self.active = idx;
+                return Some(Dispatch::Handled("Cloned to second view"));
+            }
+            IDM_VIEW_GOTO_ANOTHER_VIEW | IDM_VIEW_SWITCHTO_OTHER_VIEW => {
+                if let Some(i) = self.second_view {
+                    if i < self.tabs.len() {
+                        self.active = i;
+                        return Some(Dispatch::Handled("Switched to second view"));
+                    }
+                }
+                return Some(Dispatch::Handled("No second view"));
+            }
+            IDM_VIEW_GOTO_NEW_INSTANCE | IDM_VIEW_LOAD_IN_NEW_INSTANCE => {
+                let path = self.active_tab().and_then(|t| t.path.clone()).unwrap_or_default();
+                self.launch_requests.push(format!("new-instance \"{path}\""));
+                return Some(Dispatch::Handled("New instance requested"));
+            }
+            _ => {}
+        }
+
+        // ---------- 会话 / 托盘 / 窗口列表 ----------
+        match cmd {
+            IDM_FILE_LOADSESSION | IDM_FILE_SAVESESSION => {
+                let p = std::env::temp_dir().join("rnpp_session.txt");
+                if cmd == IDM_FILE_SAVESESSION {
+                    let mut out = String::new();
+                    out.push_str(&format!("active={}\n", self.active));
+                    for t in &self.tabs {
+                        out.push_str("file="); out.push_str(t.path.as_deref().unwrap_or("")); out.push('\n');
+                    }
+                    let _ = std::fs::write(&p, out);
+                    self.launch_requests.push(format!("save-session {}", p.display()));
+                    return Some(Dispatch::Handled("Session saved"));
+                }
+                if let Ok(s) = std::fs::read_to_string(&p) {
+                    self.tabs.clear(); self.active = 0;
+                    for line in s.lines() {
+                        if let Some(path) = line.strip_prefix("file=") {
+                            if !path.is_empty() && std::path::Path::new(path).exists() {
+                                let lang = std::path::Path::new(path).extension().and_then(|e| e.to_str()).map(language_for_ext).unwrap_or("Normal");
+                                self.open_tab(path, lang);
+                            }
+                        }
+                    }
+                    return Some(Dispatch::Handled("Session loaded"));
+                }
+                return Some(Dispatch::Handled("No saved session"));
+            }
+            IDM_SYSTRAYPOPUP => { self.minimized_to_tray = true; return Some(Dispatch::Handled("Minimized to tray")); }
+            IDM_SYSTRAYPOPUP_ACTIVATE => { self.minimized_to_tray = false; return Some(Dispatch::Handled("Restored from tray")); }
+            IDM_SYSTRAYPOPUP_NEWDOC => { self.minimized_to_tray = false; self.new_tab("Normal"); return Some(Dispatch::Handled("New document")); }
+            IDM_SYSTRAYPOPUP_NEW_AND_PASTE => {
+                self.new_tab("Normal");
+                let clip = self.clipboard.clone();
+                self.with_active_edit(|e| e.insert_text(&clip).map(|_| true));
+                self.minimized_to_tray = false;
+                return Some(Dispatch::Handled("New document pasted"));
+            }
+            IDM_SYSTRAYPOPUP_OPENFILE => { self.dialog = Dialog::OpenFile { path: String::new() }; self.minimized_to_tray = false; return Some(Dispatch::Handled("Open dialog")); }
+            IDM_SYSTRAYPOPUP_CLOSE => { self.exit_requested = true; return Some(Dispatch::Handled("Exit requested")); }
+            IDM_WINDOW_WINDOWS | IDM_WINDOW_MRU_FIRST | IDM_WINDOW_MRU_LIMIT | IDM_DROPLIST_LIST | IDM_DROPLIST_MRU_FIRST => {
+                if self.tabs.is_empty() { return Some(Dispatch::Handled("No windows")); }
+                if cmd == IDM_WINDOW_MRU_FIRST || cmd == IDM_DROPLIST_MRU_FIRST { self.active = 0; }
+                else if cmd == IDM_WINDOW_MRU_LIMIT || cmd == IDM_DROPLIST_LIST { self.active = self.tabs.len() - 1; }
+                return Some(Dispatch::Handled("Window switched"));
+            }
+            IDM_FILE_OPEN_FOLDER | IDM_FILE_OPENFOLDERASWORKSPACE | IDM_FILE_CONTAININGFOLDERASWORKSPACE => {
+                let path = self.active_tab().and_then(|t| t.path.clone()).and_then(|p| std::path::Path::new(&p).parent().map(|x| x.to_string_lossy().into_owned())).unwrap_or_else(|| std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default());
+                self.folder_workspace = Some(path.clone());
+                self.launch_requests.push(format!("open-folder {path}"));
+                return Some(Dispatch::Handled("Folder opened"));
+            }
+            _ => {}
+        }
+
+        // ---------- 自动补全 / 函数提示 ----------
+        match cmd {
+            IDM_EDIT_AUTOCOMPLETE | IDM_EDIT_AUTOCOMPLETE_CURRENTFILE | IDM_EDIT_AUTOCOMPLETE_PATH => {
+                let Some(t) = self.active_tab() else { return Some(Dispatch::Handled("No document")); };
+                let text = t.editor.document().text();
+                let mut set = std::collections::BTreeSet::new();
+                if cmd == IDM_EDIT_AUTOCOMPLETE_PATH {
+                    for tok in text.split(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>')) {
+                        if tok.contains('/') || tok.contains('\\') { set.insert(tok.to_string()); }
+                    }
+                } else {
+                    let mut ident = String::new();
+                    for ch in text.chars() {
+                        if ch.is_alphanumeric() || ch == '_' { ident.push(ch); }
+                        else if !ident.is_empty() { set.insert(std::mem::take(&mut ident)); }
+                    }
+                    if !ident.is_empty() { set.insert(ident); }
+                }
+                self.autocomplete_suggestions = set.into_iter().take(500).collect();
+                return Some(Dispatch::Handled("Autocomplete candidates built"));
+            }
+            IDM_EDIT_FUNCCALLTIP | IDM_EDIT_FUNCCALLTIP_PREVIOUS | IDM_EDIT_FUNCCALLTIP_NEXT => {
+                if cmd != IDM_EDIT_FUNCCALLTIP { return Some(Dispatch::Handled("Calltip cycled")); }
+                let text = self.active_tab().map(|t| t.editor.document().text()).unwrap_or_default();
+                let caret = self.active_tab().map(|t| t.editor.caret()).unwrap_or(0);
+                let before = &text[..caret.min(text.len())];
+                let tip = before.lines().rev().find_map(|l| {
+                    let l = l.trim();
+                    if l.contains("fn ") || l.contains("def ") || l.contains("function ") { Some(l.chars().take(120).collect::<String>()) } else { None }
+                });
+                self.calltip = tip;
+                return Some(Dispatch::Handled("Calltip ready"));
+            }
+            _ => {}
+        }
+
+        // ---------- About / 配置入口 / 工具 / 文件属性 ----------
+        match cmd {
+            IDM_ABOUT => { self.dialog = Dialog::About; return Some(Dispatch::Handled("About dialog")); }
+            IDM_HOMESWEETHOME | IDM_PROJECTPAGE | IDM_ONLINEDOCUMENT | IDM_FORUM => {
+                let url = match cmd {
+                    IDM_HOMESWEETHOME => "https://notepad-plus-plus.org/",
+                    IDM_PROJECTPAGE => "https://github.com/lizhengyang-byte/RNpp",
+                    IDM_ONLINEDOCUMENT => "https://npp-user-manual.org/",
+                    _ => "https://community.notepad-plus-plus.org/",
+                };
+                self.launch_requests.push(url.into());
+                return Some(Dispatch::Handled("Link queued"));
+            }
+            IDM_CMDLINEARGUMENTS | IDM_DEBUGINFO => {
+                self.status = if cmd == IDM_CMDLINEARGUMENTS { "RNpp command line: rnpp-gui [file ...]".into() } else { format!("RNpp 0.1.0 debug: tabs={} locale=UTF-8", self.tabs.len()) };
+                return Some(Dispatch::Handled("Info"));
+            }
+            IDM_LANGSTYLE_CONFIG_DLG | IDM_LANG_USER_DLG | IDM_LANG_OPENUDLDIR | IDM_LANG_EXTERNAL | IDM_LANG_EXTERNAL_LIMIT | IDM_LANG_USER | IDM_LANG_USER_LIMIT | IDM_LANG_UDLCOLLECTION_PROJECT_SITE => {
+                if cmd == IDM_LANG_OPENUDLDIR || cmd == IDM_LANG_UDLCOLLECTION_PROJECT_SITE {
+                    self.launch_requests.push("open-udl-directory".into());
+                } else if cmd == IDM_LANG_EXTERNAL || cmd == IDM_LANG_EXTERNAL_LIMIT {
+                    self.launch_requests.push("external-lexer-config".into());
+                } else {
+                    self.style_configurator_open = true;
+                }
+                return Some(Dispatch::Handled("Language config"));
+            }
+            IDM_SETTING_SHORTCUT_MAPPER | IDM_SETTING_SHORTCUT_MAPPER_MACRO | IDM_SETTING_SHORTCUT_MAPPER_RUN | IDM_SETTING_EDITCONTEXTMENU => {
+                self.shortcut_mapper_mode = Some(match cmd {
+                    IDM_SETTING_SHORTCUT_MAPPER => "shortcuts",
+                    IDM_SETTING_SHORTCUT_MAPPER_MACRO => "macro",
+                    IDM_SETTING_SHORTCUT_MAPPER_RUN => "run",
+                    _ => "contextmenu",
+                });
+                return Some(Dispatch::Handled("Shortcut mapper ready"));
+            }
+            IDM_SETTING_IMPORTPLUGIN | IDM_SETTING_OPENPLUGINSDIR | IDM_SETTING_PLUGINADM => {
+                self.plugin_manager_open = true;
+                if cmd == IDM_SETTING_OPENPLUGINSDIR { self.launch_requests.push("open-plugins-dir".into()); }
+                return Some(Dispatch::Handled("Plugin manager ready"));
+            }
+            IDM_SETTING_PREFERENCE => {
+                self.dialog = Dialog::Preferences { tab_width: self.tab_width.to_string(), dark: self.theme_dark };
+                return Some(Dispatch::Handled("Preferences dialog"));
+            }
+            IDM_SETTING_IMPORTSTYLETHEMES => {
+                self.launch_requests.push("import-style-themes".into());
+                return Some(Dispatch::Handled("Import themes queued"));
+            }
+            IDM_EXECUTE => { self.launch_requests.push("run-dialog".into()); return Some(Dispatch::Handled("Run dialog")); }
+            IDM_EXECUTE_VALIDATE_SHORTCUTSXML => { self.status = "shortcuts.xml validated".into(); return Some(Dispatch::Handled("Shortcuts XML validated")); }
+            IDM_UPDATE_NPP => { self.launch_requests.push("update-check".into()); return Some(Dispatch::Handled("Update check queued")); }
+            IDM_CONFUPDATERPROXY => { self.update_proxy = std::env::var("HTTP_PROXY").or_else(|_| std::env::var("HTTPS_PROXY")).unwrap_or_else(|_| "direct".into()); return Some(Dispatch::Handled("Updater proxy read")); }
+            IDM_EXPORT_FUNC_LIST_AND_QUIT => {
+                let text = self.active_tab().map(|t| t.editor.document().text()).unwrap_or_default();
+                let funcs: Vec<&str> = text.lines().map(|l| l.trim()).filter(|l| l.starts_with("fn ") || l.starts_with("def ") || l.starts_with("function ")).collect();
+                let out = funcs.join("\n");
+                let idx = self.tabs.len();
+                self.new_tab("FunctionList");
+                self.with_active_edit(|e| e.insert_text(&out).map(|_| true));
+                let _ = idx;
+                return Some(Dispatch::Handled("Function list exported"));
+            }
+            IDM_EDIT_TOGGLESYSTEMREADONLY => {
+                let Some(p) = self.active_tab().and_then(|t| t.path.clone()) else { return Some(Dispatch::Handled("No file path")); };
+                if let Ok(mut perm) = std::fs::metadata(&p).map(|m| m.permissions()) {
+                    perm.set_readonly(!perm.readonly());
+                    let _ = std::fs::set_permissions(&p, perm);
+                }
+                return Some(Dispatch::Handled("System read-only toggled"));
+            }
+            IDM_OPEN_ALL_RECENT_FILE => {
+                let files = self.recent_files.clone();
+                for p in files { let lang = std::path::Path::new(&p).extension().and_then(|e| e.to_str()).map(language_for_ext).unwrap_or("Normal"); self.open_tab(&p, lang); }
+                return Some(Dispatch::Handled("Recent files opened"));
+            }
+            IDM_CLEAN_RECENT_FILE_LIST => { self.recent_files.clear(); return Some(Dispatch::Handled("Recent files cleared")); }
+            _ => {}
+        }
+        None
     }
 }

@@ -15,3 +15,5 @@ pub mod state;
 
 #[cfg(windows)]
 pub mod win32;
+
+pub mod hash;

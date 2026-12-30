@@ -99,6 +99,7 @@ dependencies = [
 name = "npp-lexers"
 version = "0.1.0"
 dependencies = [
+ "npp-config",
  "quick-xml",
 ]
 
