@@ -1,0 +1,9 @@
+[package]
+name = "rnpp-plugin-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rnpp-plugin-host"
+path = "src/main.rs"

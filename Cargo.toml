@@ -11,6 +11,7 @@ members = [
     "crates/rnpp-shell",
     "crates/rnpp-gui",
     "crates/rnpp-cli",
+    "crates/rnpp-plugin-host",
 ]
 
 [workspace.package]

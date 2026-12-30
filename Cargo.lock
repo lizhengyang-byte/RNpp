@@ -180,6 +180,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rnpp-plugin-host"
+version = "0.1.0"
+
+[[package]]
 name = "rnpp-shell"
 version = "0.1.0"
 dependencies = [

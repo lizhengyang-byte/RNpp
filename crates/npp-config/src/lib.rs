@@ -1,8 +1,13 @@
-//! npp-config — Notepad++ XML configuration compatibility (P1 subset).
+//! npp-config — Notepad++ XML configuration compatibility.
 //!
-//! Implemented: `stylers.xml` (LexerType / WordsStyle / GlobalStyles) and `config.xml`
-//! (`<GUIConfig name="...">value</GUIConfig>` scalar keys).
-//! Pending (P2): `shortcuts.xml`, `session.xml`, `udl.xml`, `functionList.xml`, `autoCompletion*.xml`.
+//! - [`raw::RawXml`]: 保真 XML 树（往返字节差 0），用于原版 `stylers.model.xml` 等配置。
+//! - [`Theme`]: `stylers.xml` 语义模型（LexerType / WordsStyle / WidgetStyle / GlobalStyles）。
+//! - [`Config`]: `config.xml` 的 `<GUIConfig name="...">value</GUIConfig>` 标量键值。
+//! - [`xml_roundtrip`]: 读取任意 Notepad++ XML 并原样写回。
+
+pub mod raw;
+
+pub use raw::{RawElement, RawNode, RawXml};
 
 use quick_xml::events::Event;
 use quick_xml::Reader;
@@ -17,6 +22,12 @@ pub struct WordsStyle {
     pub font_name: String,
     pub font_size: String,
     pub font_style: String,
+    /// `keywordClass`（如 `instre1` / `type1` / `substyle1`）；无则空串。
+    pub keyword_class: String,
+    /// `colorStyle`（部分语言如 markdown 使用）；无则空串。
+    pub color_style: String,
+    /// 元素内嵌文本（个别 stylers 条目内嵌词表）；无则空串。
+    pub content: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -29,7 +40,10 @@ pub struct LexerType {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Theme {
+    /// `<NotepadPlus modelDate="...">` 的日期属性；无则空串。
+    pub model_date: String,
     pub lexers: Vec<LexerType>,
+    /// `GlobalStyles` 下的 `WordsStyle` 与 `WidgetStyle`（保序）。
     pub global_styles: Vec<WordsStyle>,
 }
 
@@ -63,76 +77,49 @@ fn attr_map(e: &quick_xml::events::BytesStart<'_>) -> BTreeMap<String, String> {
     m
 }
 
-fn style_from_map(m: &BTreeMap<String, String>) -> WordsStyle {
+fn style_from_raw(el: &RawElement) -> WordsStyle {
     WordsStyle {
-        name: m.get("name").cloned().unwrap_or_default(),
-        style_id: m.get("styleID").cloned().unwrap_or_default(),
-        fg_color: m.get("fgColor").cloned().unwrap_or_default(),
-        bg_color: m.get("bgColor").cloned().unwrap_or_default(),
-        font_name: m.get("fontName").cloned().unwrap_or_default(),
-        font_size: m.get("fontSize").cloned().unwrap_or_default(),
-        font_style: m.get("fontStyle").cloned().unwrap_or_default(),
+        name: el.attr("name").unwrap_or_default().to_string(),
+        style_id: el.attr("styleID").unwrap_or_default().to_string(),
+        fg_color: el.attr("fgColor").unwrap_or_default().to_string(),
+        bg_color: el.attr("bgColor").unwrap_or_default().to_string(),
+        font_name: el.attr("fontName").unwrap_or_default().to_string(),
+        font_size: el.attr("fontSize").unwrap_or_default().to_string(),
+        font_style: el.attr("fontStyle").unwrap_or_default().to_string(),
+        keyword_class: el.attr("keywordClass").unwrap_or_default().to_string(),
+        color_style: el.attr("colorStyle").unwrap_or_default().to_string(),
+        content: el.text().trim().to_string(),
     }
 }
 
 impl Theme {
     pub fn from_xml(xml: &str) -> Result<Self, ConfigError> {
-        let mut reader = Reader::from_str(xml);
-        reader.config_mut().trim_text(true);
+        let doc = RawXml::parse(xml)?;
         let mut theme = Theme::default();
-        let mut cur_lexer: Option<LexerType> = None;
-        let mut in_global = false;
-        let mut in_lexer = false;
-        loop {
-            match reader.read_event() {
-                Ok(Event::Start(e)) => {
-                    let tag = String::from_utf8_lossy(e.name().as_ref()).into_owned();
-                    match tag.as_str() {
-                        "LexerType" => {
-                            let m = attr_map(&e);
-                            cur_lexer = Some(LexerType {
-                                name: m.get("name").cloned().unwrap_or_default(),
-                                desc: m.get("desc").cloned().unwrap_or_default(),
-                                ext: m.get("ext").cloned().unwrap_or_default(),
-                                styles: Vec::new(),
-                            });
-                            in_lexer = true;
-                        }
-                        "GlobalStyles" => {
-                            in_global = true;
-                        }
-                        _ => {}
-                    }
+        if let Some(root) = doc.root_element() {
+            if root.name == "NotepadPlus" {
+                theme.model_date = root.attr("modelDate").unwrap_or_default().to_string();
+            }
+        }
+        for l in doc.find_all("LexerType") {
+            let mut lexer = LexerType {
+                name: l.attr("name").unwrap_or_default().to_string(),
+                desc: l.attr("desc").unwrap_or_default().to_string(),
+                ext: l.attr("ext").unwrap_or_default().to_string(),
+                styles: Vec::new(),
+            };
+            for e in l.child_elements() {
+                if e.name == "WordsStyle" {
+                    lexer.styles.push(style_from_raw(e));
                 }
-                Ok(Event::Empty(e)) => {
-                    let tag = String::from_utf8_lossy(e.name().as_ref()).into_owned();
-                    if tag == "WordsStyle" {
-                        let ws = style_from_map(&attr_map(&e));
-                        if in_lexer {
-                            if let Some(l) = cur_lexer.as_mut() {
-                                l.styles.push(ws);
-                            }
-                        } else if in_global {
-                            theme.global_styles.push(ws);
-                        }
-                    }
+            }
+            theme.lexers.push(lexer);
+        }
+        for g in doc.find_all("GlobalStyles") {
+            for e in g.child_elements() {
+                if e.name == "WordsStyle" || e.name == "WidgetStyle" {
+                    theme.global_styles.push(style_from_raw(e));
                 }
-                Ok(Event::End(e)) => {
-                    let tag = String::from_utf8_lossy(e.name().as_ref()).into_owned();
-                    match tag.as_str() {
-                        "LexerType" => {
-                            if let Some(l) = cur_lexer.take() {
-                                theme.lexers.push(l);
-                            }
-                            in_lexer = false;
-                        }
-                        "GlobalStyles" => in_global = false,
-                        _ => {}
-                    }
-                }
-                Ok(Event::Eof) => break,
-                Err(e) => return Err(ConfigError::Xml(e.to_string())),
-                _ => {}
             }
         }
         Ok(theme)
@@ -148,45 +135,68 @@ impl Theme {
             .and_then(|l| l.styles.iter().find(|s| s.name == style_name))
     }
 
+    /// 按 Notepad++ `stylers.xml` 结构写回（`LexerStyles` 在前、`GlobalStyles` 在后）。
+    /// 字节级保真读写请用 [`RawXml`]；此方法用于修改后的结构化输出。
     pub fn to_xml(&self) -> String {
-        let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<NotepadPlus>\n");
-        out.push_str("    <GlobalStyles>\n");
-        for s in &self.global_styles {
-            out.push_str("        <WordsStyle");
-            write_style_attrs(&mut out, s);
-            out.push_str(" />\n");
+        let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<NotepadPlus");
+        if !self.model_date.is_empty() {
+            out.push_str(&format!(" modelDate=\"{}\"", esc(&self.model_date)));
         }
-        out.push_str("    </GlobalStyles>\n");
+        out.push_str(">\n    <LexerStyles>\n");
         for l in &self.lexers {
             out.push_str(&format!(
-                "    <LexerType name=\"{}\" desc=\"{}\" ext=\"{}\">\n",
+                "        <LexerType name=\"{}\" desc=\"{}\" ext=\"{}\">\n",
                 esc(&l.name),
                 esc(&l.desc),
                 esc(&l.ext)
             ));
             for s in &l.styles {
-                out.push_str("        <WordsStyle");
-                write_style_attrs(&mut out, s);
-                out.push_str(" />\n");
+                write_style_line(&mut out, s);
             }
-            out.push_str("    </LexerType>\n");
+            out.push_str("        </LexerType>\n");
         }
-        out.push_str("</NotepadPlus>\n");
+        out.push_str("    </LexerStyles>\n    <GlobalStyles>\n");
+        for s in &self.global_styles {
+            write_style_line(&mut out, s);
+        }
+        out.push_str("    </GlobalStyles>\n</NotepadPlus>\n");
         out
     }
 }
 
+/// 读入任意 Notepad++ XML（stylers / langs / config / shortcuts / session / udl /
+/// functionList / autoCompletion），原样写回，返回写回文本（应与输入逐字节一致）。
+pub fn xml_roundtrip(xml: &str) -> Result<String, ConfigError> {
+    Ok(RawXml::parse(xml)?.to_xml())
+}
+
 fn write_style_attrs(out: &mut String, s: &WordsStyle) {
     out.push_str(&format!(
-        " name=\"{}\" styleID=\"{}\" fgColor=\"{}\" bgColor=\"{}\" fontName=\"{}\" fontSize=\"{}\" fontStyle=\"{}\"",
+        " name=\"{}\" styleID=\"{}\" fgColor=\"{}\" bgColor=\"{}\" fontName=\"{}\" fontStyle=\"{}\" fontSize=\"{}\"",
         esc(&s.name),
         esc(&s.style_id),
         esc(&s.fg_color),
         esc(&s.bg_color),
         esc(&s.font_name),
-        esc(&s.font_size),
-        esc(&s.font_style)
+        esc(&s.font_style),
+        esc(&s.font_size)
     ));
+    if !s.keyword_class.is_empty() {
+        out.push_str(&format!(" keywordClass=\"{}\"", esc(&s.keyword_class)));
+    }
+    if !s.color_style.is_empty() {
+        out.push_str(&format!(" colorStyle=\"{}\"", esc(&s.color_style)));
+    }
+}
+
+fn write_style_line(out: &mut String, s: &WordsStyle) {
+    out.push_str("        <WordsStyle");
+    write_style_attrs(out, s);
+    if s.content.is_empty() {
+        out.push_str(" />\n");
+    } else {
+        out.push_str(&format!(">{}</WordsStyle>\n", esc(&s.content)));
+    }
 }
 
 fn esc(s: &str) -> String {
