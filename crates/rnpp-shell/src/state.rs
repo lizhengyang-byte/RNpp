@@ -1451,6 +1451,245 @@ impl ShellState {
             | idm::IDM_SEARCH_STYLE3TOCLIP
             | idm::IDM_SEARCH_STYLE4TOCLIP
             | idm::IDM_SEARCH_STYLE5TOCLIP => Dispatch::NeedsDialog("mark"),
+            idm::IDM_SEARCH_VOLATILE_FINDNEXT => {
+                if self.last_find.is_empty() {
+                    Dispatch::NeedsDialog("find")
+                } else if self.find_step(false) {
+                    Dispatch::Handled("Found")
+                } else {
+                    Dispatch::Handled("Not found")
+                }
+            }
+            idm::IDM_SEARCH_VOLATILE_FINDPREV => {
+                if self.last_find.is_empty() {
+                    Dispatch::NeedsDialog("find")
+                } else if self.find_step(true) {
+                    Dispatch::Handled("Found")
+                } else {
+                    Dispatch::Handled("Not found")
+                }
+            }
+            idm::IDM_SEARCH_SETANDFINDNEXT | idm::IDM_SEARCH_SETANDFINDPREV => {
+                if let Some(t) = self.active_tab() {
+                    let sel = t.editor.selected_text();
+                    if !sel.is_empty() {
+                        self.last_find = sel;
+                    }
+                }
+                if self.last_find.is_empty() {
+                    self.open_find_dialog(false);
+                    Dispatch::NeedsDialog("find")
+                } else if self.find_step(cmd == idm::IDM_SEARCH_SETANDFINDPREV) {
+                    Dispatch::Handled("Found")
+                } else {
+                    Dispatch::Handled("Not found")
+                }
+            }
+            idm::IDM_SEARCH_GOTOMATCHINGBRACE | idm::IDM_SEARCH_SELECTMATCHINGBRACES => {
+                let idx = self.active;
+                let mut moved = None;
+                if let Some(t) = self.tabs.get_mut(idx) {
+                    let text = t.editor.document().text();
+                    let bytes = text.as_bytes();
+                    let cur = t.editor.caret().min(bytes.len().saturating_sub(1));
+                    let mut pos = None;
+                    for i in cur..bytes.len() {
+                        if matches!(bytes[i], b'{' | b'}' | b'(' | b')' | b'[' | b']') {
+                            pos = Some(i);
+                            break;
+                        }
+                    }
+                    if pos.is_none() {
+                        for i in (0..cur).rev() {
+                            if matches!(bytes[i], b'{' | b'}' | b'(' | b')' | b'[' | b']') {
+                                pos = Some(i);
+                                break;
+                            }
+                        }
+                    }
+                    if let Some(p) = pos {
+                        let open = bytes[p];
+                        let (o, c, fwd) = match open {
+                            b'{' => (b'{', b'}', true),
+                            b'}' => (b'{', b'}', false),
+                            b'(' => (b'(', b')', true),
+                            b')' => (b'(', b')', false),
+                            b'[' => (b'[', b']', true),
+                            _ => (b'[', b']', false),
+                        };
+                        let mut depth = 0i32;
+                        if fwd {
+                            for i in p..bytes.len() {
+                                if bytes[i] == o {
+                                    depth += 1;
+                                } else if bytes[i] == c {
+                                    depth -= 1;
+                                    if depth == 0 {
+                                        moved = Some(i);
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            for i in (0..=p).rev() {
+                                if bytes[i] == c {
+                                    depth += 1;
+                                } else if bytes[i] == o {
+                                    depth -= 1;
+                                    if depth == 0 {
+                                        moved = Some(i);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if let Some(m) = moved {
+                            if cmd == idm::IDM_SEARCH_SELECTMATCHINGBRACES {
+                                t.editor.select(p.min(m), p.max(m) + 1);
+                            } else {
+                                t.editor.set_caret(m);
+                            }
+                        }
+                    }
+                }
+                self.sync_tab(idx);
+                if moved.is_some() || self.active_tab().is_some() {
+                    Dispatch::Handled("Matching brace")
+                } else {
+                    Dispatch::Handled("No match")
+                }
+            }
+            idm::IDM_EDIT_CHAR_PANEL => {
+                self.toggle_dock("Character Panel");
+                Dispatch::Handled("Toggled dock")
+            }
+            idm::IDM_EDIT_CLIPBOARDHISTORY_PANEL => {
+                self.toggle_dock("Clipboard History");
+                Dispatch::Handled("Toggled dock")
+            }
+            idm::IDM_EDIT_INSERT_DATETIME_CUSTOMIZED => {
+                let text = edit_ops::now_string(false);
+                self.with_active_edit(move |e| e.insert_text(&text).map(|_| true))
+            }
+            idm::IDM_DOCLIST_FILESCLOSE => {
+                let idx = self.active;
+                if let Some(tab) = self.tabs.get(idx) {
+                    let id = tab.id;
+                    let _ = id;
+                }
+                match self.close_tab(self.active, false) {
+                    CloseResult::ConfirmDirty { .. } => Dispatch::NeedsDialog("confirm-close"),
+                    _ => Dispatch::Handled("Closed"),
+                }
+            }
+            idm::IDM_DOCLIST_FILESCLOSEOTHERS => self.dispatch(idm::IDM_FILE_CLOSEALL_BUT_CURRENT),
+            idm::IDM_VIEW_NPC => {
+                self.show_all_chars = !self.show_all_chars;
+                Dispatch::Handled("Toggled non-printable chars")
+            }
+            idm::IDM_VIEW_NPC_CCUNIEOL => {
+                self.show_eol = !self.show_eol;
+                Dispatch::Handled("Toggled EOL chars")
+            }
+            idm::IDM_VIEW_GOTO_ANOTHER_VIEW
+            | idm::IDM_VIEW_CLONE_TO_ANOTHER_VIEW
+            | idm::IDM_VIEW_SWITCHTO_OTHER_VIEW => Dispatch::NeedsDialog("second-view"),
+            idm::IDM_VIEW_GOTO_NEW_INSTANCE | idm::IDM_VIEW_LOAD_IN_NEW_INSTANCE => {
+                Dispatch::NeedsDialog("new-instance")
+            }
+            idm::IDM_VIEW_IN_FIREFOX
+            | idm::IDM_VIEW_IN_CHROME
+            | idm::IDM_VIEW_IN_EDGE
+            | idm::IDM_VIEW_IN_IE => Dispatch::NeedsDialog("browser-preview"),
+            idm::IDM_WINDOW_WINDOWS
+            | idm::IDM_WINDOW_MRU_FIRST
+            | idm::IDM_WINDOW_MRU_LIMIT
+            | idm::IDM_DROPLIST_LIST
+            | idm::IDM_DROPLIST_MRU_FIRST => Dispatch::NeedsDialog("window-list"),
+            idm::IDM_MACRO_STARTRECORDINGMACRO
+            | idm::IDM_MACRO_STOPRECORDINGMACRO
+            | idm::IDM_MACRO_PLAYBACKRECORDEDMACRO
+            | idm::IDM_MACRO_SAVECURRENTMACRO
+            | idm::IDM_MACRO_RUNMULTIMACRODLG => Dispatch::NeedsDialog("macro"),
+            idm::IDM_EDIT_PASTE_AS_HTML
+            | idm::IDM_EDIT_PASTE_AS_RTF
+            | idm::IDM_EDIT_COPY_BINARY
+            | idm::IDM_EDIT_CUT_BINARY
+            | idm::IDM_EDIT_PASTE_BINARY => Dispatch::NeedsDialog("clipboard-format"),
+            idm::IDM_EDIT_OPENSELECTEDFILETOEDIT
+            | idm::IDM_EDIT_OPENSELECTEDFILEFOLDERINEXPLORER
+            | idm::IDM_EDIT_SEARCHONINTERNET
+            | idm::IDM_EDIT_CHANGESEARCHENGINE
+            | idm::IDM_EDIT_COPY_LINK => Dispatch::NeedsDialog("open-selection"),
+            idm::IDM_EDIT_MULTISELECTALL
+            | idm::IDM_EDIT_MULTISELECTALLMATCHCASE
+            | idm::IDM_EDIT_MULTISELECTALLWHOLEWORD
+            | idm::IDM_EDIT_MULTISELECTALLMATCHCASEWHOLEWORD
+            | idm::IDM_EDIT_MULTISELECTNEXT
+            | idm::IDM_EDIT_MULTISELECTNEXTMATCHCASE
+            | idm::IDM_EDIT_MULTISELECTNEXTWHOLEWORD
+            | idm::IDM_EDIT_MULTISELECTNEXTMATCHCASEWHOLEWORD
+            | idm::IDM_EDIT_MULTISELECTUNDO
+            | idm::IDM_EDIT_MULTISELECTSSKIP
+            | idm::IDM_EDIT_REDACT_SELECTION
+            | idm::IDM_EDIT_SPLIT_LINES
+            | idm::IDM_EDIT_BEGINENDSELECT
+            | idm::IDM_EDIT_BEGINENDSELECT_COLUMNMODE => Dispatch::NeedsDialog("multi-selection"),
+            idm::IDM_SEARCH_MARKALLEXT1
+            | idm::IDM_SEARCH_UNMARKALLEXT1
+            | idm::IDM_SEARCH_MARKALLEXT2
+            | idm::IDM_SEARCH_UNMARKALLEXT2
+            | idm::IDM_SEARCH_MARKALLEXT3
+            | idm::IDM_SEARCH_UNMARKALLEXT3
+            | idm::IDM_SEARCH_MARKALLEXT4
+            | idm::IDM_SEARCH_UNMARKALLEXT4
+            | idm::IDM_SEARCH_MARKALLEXT5
+            | idm::IDM_SEARCH_UNMARKALLEXT5
+            | idm::IDM_SEARCH_MARKONEEXT1
+            | idm::IDM_SEARCH_MARKONEEXT2
+            | idm::IDM_SEARCH_MARKONEEXT3
+            | idm::IDM_SEARCH_MARKONEEXT4
+            | idm::IDM_SEARCH_MARKONEEXT5
+            | idm::IDM_SEARCH_GOPREVMARKER1
+            | idm::IDM_SEARCH_GOPREVMARKER2
+            | idm::IDM_SEARCH_GOPREVMARKER3
+            | idm::IDM_SEARCH_GOPREVMARKER4
+            | idm::IDM_SEARCH_GOPREVMARKER5
+            | idm::IDM_SEARCH_GOPREVMARKER_DEF
+            | idm::IDM_SEARCH_GONEXTMARKER1
+            | idm::IDM_SEARCH_GONEXTMARKER2
+            | idm::IDM_SEARCH_GONEXTMARKER3
+            | idm::IDM_SEARCH_GONEXTMARKER4
+            | idm::IDM_SEARCH_GONEXTMARKER5
+            | idm::IDM_SEARCH_GONEXTMARKER_DEF
+            | idm::IDM_FOCUS_ON_FOUND_RESULTS
+            | idm::IDM_SEARCH_CHANGED_NEXT
+            | idm::IDM_SEARCH_CHANGED_PREV
+            | idm::IDM_SEARCH_CLEAR_CHANGE_HISTORY => Dispatch::NeedsDialog("mark"),
+            idm::IDM_SYSTRAYPOPUP
+            | idm::IDM_SYSTRAYPOPUP_ACTIVATE
+            | idm::IDM_SYSTRAYPOPUP_NEWDOC
+            | idm::IDM_SYSTRAYPOPUP_NEW_AND_PASTE
+            | idm::IDM_SYSTRAYPOPUP_OPENFILE
+            | idm::IDM_SYSTRAYPOPUP_CLOSE => Dispatch::NeedsDialog("tray-menu"),
+            idm::IDM_EXPORT_FUNC_LIST_AND_QUIT
+            | idm::IDM_UPDATE_NPP
+            | idm::IDM_CONFUPDATERPROXY
+            | idm::IDM_EXECUTE
+            | idm::IDM_EXECUTE_VALIDATE_SHORTCUTSXML => Dispatch::NeedsDialog("tool-dialog"),
+            idm::IDM_EDIT_TOGGLESYSTEMREADONLY
+            | idm::IDM_OPEN_ALL_RECENT_FILE
+            | idm::IDM_CLEAN_RECENT_FILE_LIST => Dispatch::NeedsDialog("file-attributes"),
+            idm::IDM_LANG_STTXT => {
+                if let Some(t) = self.active_tab_mut() {
+                    t.language = "searchResult".into();
+                }
+                Dispatch::Handled("Language set")
+            }
+            idm::IDM_LANG_USER
+            | idm::IDM_LANG_UDLCOLLECTION_PROJECT_SITE
+            | idm::IDM_LANG_USER_LIMIT
+            | idm::IDM_LANG_EXTERNAL_LIMIT => Dispatch::NeedsDialog("language-config"),
             _ => {
                 if let Some(lang) = language_command(cmd) {
                     if let Some(t) = self.active_tab_mut() {
@@ -1710,7 +1949,7 @@ mod tests {
         let mut s = ShellState::new();
         assert_eq!(s.dispatch(0xDEAD_BEEF), Dispatch::Unknown);
         assert_eq!(
-            s.dispatch(idm::IDM_MACRO_STARTRECORDINGMACRO),
+            s.dispatch(idm::IDM_FILEMENU_EXISTCMDPOSITION),
             Dispatch::NotImplemented
         );
         let known: usize = idm::ALL_IDM
