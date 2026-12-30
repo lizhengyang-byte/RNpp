@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RNpp MSI (WiX v4) scaffold. STATUS: scaffold only — not built or tested on Windows yet. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="RNpp" Manufacturer="RNpp contributors" Version="0.1.0" UpgradeCode="6f1c2a44-9a1e-4c55-8f6e-rnpp00000001" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of RNpp is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="RNpp">
+        <File Id="RnppGuiExe" Source="..\..\target\release\rnpp-gui.exe" KeyPath="yes" />
+        <File Id="LicenseFile" Source="..\..\LICENSE" />
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>

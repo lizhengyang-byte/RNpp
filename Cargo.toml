@@ -7,6 +7,9 @@ members = [
     "crates/npp-lexers",
     "crates/npp-config",
     "crates/npp-ui",
+    "crates/npp-plugin",
+    "crates/rnpp-shell",
+    "crates/rnpp-gui",
     "crates/rnpp-cli",
 ]
 

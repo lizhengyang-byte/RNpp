@@ -51,9 +51,12 @@ fn info() -> String {
          core: npp-doc (piece table, encodings, EOL) | npp-edit (selection, undo) | npp-search (literal+regex)\n\
          lexers: {lc}/96 language specs (rule engine; full Lexilla 1:1 semantics/folding parity is P2/P5)\n\
          config: stylers.xml + config.xml subset | ui: Fluent 2 tokens (light/dark, DPI, reduced motion)\n\
+         plugin: {npp_msgs} NPPM_* + {nppn} NPPN_* constants + registry (Win32 DLL host gated)\n\
          P1 status: core crates compiling & tested; Win32/Direct2D shell not yet started\n\
          baseline: 531 IDM_* macros, 96 languages, 96 localizations (see docs/baseline/)",
-        lc = language_count()
+        lc = language_count(),
+        npp_msgs = npp_plugin::messages::ALL_NPPM.len(),
+        nppn = npp_plugin::messages::ALL_NPPN.len(),
     )
 }
 

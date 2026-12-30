@@ -5,6 +5,8 @@
 //! Every language definition here mirrors the fields `langs.model.xml` carries:
 //! name, extensions, line comment token(s), block comment delimiters, keywords, types.
 
+pub mod udl;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u16)]
 pub enum Style {
