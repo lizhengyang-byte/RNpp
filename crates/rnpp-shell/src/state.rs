@@ -93,6 +93,14 @@ pub struct ShellState {
     pub dialog: Dialog,
     /// Tab 宽度（首选项）。
     pub tab_width: usize,
+    /// 退出请求（Win32 消息循环据此结束）。
+    pub exit_requested: bool,
+    /// 使用空格代替 Tab。
+    pub use_spaces: bool,
+    pub rtl: bool,
+    pub column_mode: bool,
+    pub postit: bool,
+    pub monitoring: bool,
 }
 
 impl Default for ShellState {
@@ -126,6 +134,12 @@ impl Default for ShellState {
             bookmarks: std::collections::BTreeSet::new(),
             dialog: Dialog::None,
             tab_width: 4,
+            exit_requested: false,
+            use_spaces: false,
+            rtl: false,
+            column_mode: false,
+            postit: false,
+            monitoring: false,
         }
     }
 }
@@ -1208,8 +1222,242 @@ impl ShellState {
                 );
                 Dispatch::Handled("Setting toggled")
             }
+            idm::IDM_FILE_EXIT => {
+                self.exit_requested = true;
+                Dispatch::Handled("Exit")
+            }
+            idm::IDM_VIEW_GOTO_START => {
+                if let Some(t) = self.active_tab_mut() {
+                    t.editor.set_caret(0);
+                }
+                self.sync_tab(self.active);
+                Dispatch::Handled("Document start")
+            }
+            idm::IDM_VIEW_GOTO_END => {
+                let idx = self.active;
+                if let Some(t) = self.tabs.get_mut(idx) {
+                    let n = t.editor.len();
+                    t.editor.set_caret(n);
+                }
+                self.sync_tab(idx);
+                Dispatch::Handled("Document end")
+            }
+            idm::IDM_VIEW_FULLSCREENTOGGLE => {
+                self.distraction_free = !self.distraction_free;
+                Dispatch::Handled("Fullscreen toggled")
+            }
+            idm::IDM_VIEW_TAB_SPACE => {
+                self.use_spaces = !self.use_spaces;
+                Dispatch::Handled("Toggled use spaces")
+            }
+            idm::IDM_VIEW_ZOOM_SYNC => {
+                self.status = "Zoom sync toggled".into();
+                Dispatch::Handled("Zoom sync")
+            }
+            idm::IDM_PINTAB => {
+                if let Some(t) = self.active_tab_mut() {
+                    t.pinned = !t.pinned;
+                }
+                Dispatch::Handled("Pin toggled")
+            }
+            idm::IDM_WINDOW_COPY_NAME => {
+                if let Some(t) = self.active_tab() {
+                    self.clipboard = t.title.clone();
+                }
+                Dispatch::Handled("Copied name")
+            }
+            idm::IDM_WINDOW_COPY_PATH => {
+                if let Some(p) = self.active_tab().and_then(|t| t.path.clone()) {
+                    self.clipboard = p;
+                }
+                Dispatch::Handled("Copied path")
+            }
+            idm::IDM_WINDOW_SORT_FN_ASC | idm::IDM_WINDOW_SORT_FN_DSC => {
+                self.tabs
+                    .sort_by(|a, b| a.title.to_lowercase().cmp(&b.title.to_lowercase()));
+                if cmd == idm::IDM_WINDOW_SORT_FN_DSC {
+                    self.tabs.reverse();
+                }
+                Dispatch::Handled("Windows sorted by name")
+            }
+            idm::IDM_WINDOW_SORT_FP_ASC | idm::IDM_WINDOW_SORT_FP_DSC => {
+                self.tabs.sort_by(|a, b| a.path.cmp(&b.path));
+                if cmd == idm::IDM_WINDOW_SORT_FP_DSC {
+                    self.tabs.reverse();
+                }
+                Dispatch::Handled("Windows sorted by path")
+            }
+            idm::IDM_DOCLIST_COPYNAMES => {
+                self.clipboard = self
+                    .tabs
+                    .iter()
+                    .map(|t| t.title.clone())
+                    .collect::<Vec<_>>()
+                    .join("\r\n");
+                Dispatch::Handled("Copied names")
+            }
+            idm::IDM_DOCLIST_COPYPATHS => {
+                self.clipboard = self
+                    .tabs
+                    .iter()
+                    .filter_map(|t| t.path.clone())
+                    .collect::<Vec<_>>()
+                    .join("\r\n");
+                Dispatch::Handled("Copied paths")
+            }
+            idm::IDM_FILE_PRINT | idm::IDM_FILE_PRINTNOW => Dispatch::NeedsDialog("print"),
+            idm::IDM_FILE_OPEN_FOLDER
+            | idm::IDM_FILE_OPENFOLDERASWORKSPACE
+            | idm::IDM_FILE_CONTAININGFOLDERASWORKSPACE => Dispatch::NeedsDialog("open-folder"),
+            idm::IDM_FILE_OPEN_CMD
+            | idm::IDM_FILE_OPEN_POWERSHELL
+            | idm::IDM_FILE_OPEN_DEFAULT_VIEWER => Dispatch::NeedsDialog("open-in"),
+            idm::IDM_FILE_RESTORELASTCLOSEDFILE => Dispatch::NeedsDialog("restore-closed"),
+            idm::IDM_FILE_CLOSEALL_BUT_PINNED => {
+                self.tabs.retain(|t| t.pinned || t.dirty);
+                if self.tabs.is_empty() {
+                    self.active = 0;
+                } else if self.active >= self.tabs.len() {
+                    self.active = self.tabs.len() - 1;
+                }
+                Dispatch::Handled("Closed unpinned")
+            }
+            idm::IDM_LANGSTYLE_CONFIG_DLG | idm::IDM_LANG_USER_DLG | idm::IDM_LANG_OPENUDLDIR => {
+                Dispatch::NeedsDialog("language-config")
+            }
+            idm::IDM_LANG_EXTERNAL => Dispatch::NeedsDialog("external-lexer"),
+            idm::IDM_EDIT_AUTOCOMPLETE
+            | idm::IDM_EDIT_AUTOCOMPLETE_CURRENTFILE
+            | idm::IDM_EDIT_AUTOCOMPLETE_PATH => Dispatch::NeedsDialog("autocomplete"),
+            idm::IDM_EDIT_FUNCCALLTIP
+            | idm::IDM_EDIT_FUNCCALLTIP_PREVIOUS
+            | idm::IDM_EDIT_FUNCCALLTIP_NEXT => Dispatch::NeedsDialog("func-calltip"),
+            idm::IDM_TOOL_MD5_GENERATE
+            | idm::IDM_TOOL_MD5_GENERATEFROMFILE
+            | idm::IDM_TOOL_MD5_GENERATEINTOCLIPBOARD
+            | idm::IDM_TOOL_SHA1_GENERATE
+            | idm::IDM_TOOL_SHA1_GENERATEFROMFILE
+            | idm::IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD
+            | idm::IDM_TOOL_SHA256_GENERATE
+            | idm::IDM_TOOL_SHA256_GENERATEFROMFILE
+            | idm::IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD
+            | idm::IDM_TOOL_SHA512_GENERATE
+            | idm::IDM_TOOL_SHA512_GENERATEFROMFILE
+            | idm::IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD => Dispatch::NeedsDialog("hash-tool"),
+            idm::IDM_ABOUT
+            | idm::IDM_HOMESWEETHOME
+            | idm::IDM_PROJECTPAGE
+            | idm::IDM_ONLINEDOCUMENT
+            | idm::IDM_FORUM
+            | idm::IDM_CMDLINEARGUMENTS
+            | idm::IDM_DEBUGINFO => {
+                self.dialog = Dialog::About;
+                Dispatch::NeedsDialog("about")
+            }
+            idm::IDM_EDIT_SETREADONLYFORALLDOCS => {
+                for t in &mut self.tabs {
+                    t.read_only = true;
+                }
+                Dispatch::Handled("All read-only")
+            }
+            idm::IDM_EDIT_CLEARREADONLYFORALLDOCS => {
+                for t in &mut self.tabs {
+                    t.read_only = false;
+                }
+                Dispatch::Handled("All writable")
+            }
+            idm::IDM_VIEW_FOLD_CURRENT => {
+                self.fold_all = true;
+                Dispatch::Handled("Folded")
+            }
+            idm::IDM_VIEW_UNFOLD_CURRENT => {
+                self.fold_all = false;
+                Dispatch::Handled("Unfolded")
+            }
+            idm::IDM_VIEW_POSTIT => {
+                self.postit = !self.postit;
+                Dispatch::Handled("Post-it toggled")
+            }
+            idm::IDM_VIEW_MONITORING => {
+                self.monitoring = !self.monitoring;
+                Dispatch::Handled("Monitoring toggled")
+            }
+            idm::IDM_EDIT_RTL => {
+                self.rtl = true;
+                Dispatch::Handled("RTL")
+            }
+            idm::IDM_EDIT_LTR => {
+                self.rtl = false;
+                Dispatch::Handled("LTR")
+            }
+            idm::IDM_EDIT_COLUMNMODE | idm::IDM_EDIT_COLUMNMODETIP => {
+                self.column_mode = !self.column_mode;
+                Dispatch::Handled("Column mode toggled")
+            }
+            idm::IDM_EDIT_RANDOMCASE => {
+                self.with_active_edit(|e| edit_ops::transform(e, true, edit_ops::random_case))
+            }
+            idm::IDM_EDIT_SORTLINES_DECIMALDOT_ASCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| edit_ops::sort_decimal(t, b'.', false))
+            }),
+            idm::IDM_EDIT_SORTLINES_DECIMALDOT_DESCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| edit_ops::sort_decimal(t, b'.', true))
+            }),
+            idm::IDM_EDIT_SORTLINES_DECIMALCOMMA_ASCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| edit_ops::sort_decimal(t, b',', false))
+            }),
+            idm::IDM_EDIT_SORTLINES_DECIMALCOMMA_DESCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| edit_ops::sort_decimal(t, b',', true))
+            }),
+            idm::IDM_EDIT_SORTLINES_LOCALE_ASCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| {
+                    edit_ops::sort_lines(t, SortKey::CaseInsensitive, false)
+                })
+            }),
+            idm::IDM_EDIT_SORTLINES_LOCALE_DESCENDING => self.with_active_edit(|e| {
+                edit_ops::map_whole(e, |t| {
+                    edit_ops::sort_lines(t, SortKey::CaseInsensitive, true)
+                })
+            }),
+            idm::IDM_EDIT_SORTLINES_RANDOMLY => {
+                self.with_active_edit(|e| edit_ops::map_whole(e, edit_ops::shuffle_lines))
+            }
+            idm::IDM_WINDOW_SORT_FT_ASC | idm::IDM_WINDOW_SORT_FT_DSC => {
+                self.tabs.sort_by_key(|t| t.language.to_lowercase());
+                if cmd == idm::IDM_WINDOW_SORT_FT_DSC {
+                    self.tabs.reverse();
+                }
+                Dispatch::Handled("Windows sorted by type")
+            }
+            idm::IDM_WINDOW_SORT_FS_ASC | idm::IDM_WINDOW_SORT_FS_DSC => {
+                self.tabs.sort_by_key(|t| t.editor.len());
+                if cmd == idm::IDM_WINDOW_SORT_FS_DSC {
+                    self.tabs.reverse();
+                }
+                Dispatch::Handled("Windows sorted by size")
+            }
+            idm::IDM_SEARCH_CLEARALLMARKS
+            | idm::IDM_SEARCH_INVERSEMARKS
+            | idm::IDM_SEARCH_MARK
+            | idm::IDM_SEARCH_DELETEMARKEDLINES
+            | idm::IDM_SEARCH_DELETEUNMARKEDLINES
+            | idm::IDM_SEARCH_COPYMARKEDLINES
+            | idm::IDM_SEARCH_CUTMARKEDLINES
+            | idm::IDM_SEARCH_PASTEMARKEDLINES
+            | idm::IDM_SEARCH_ALLSTYLESTOCLIP
+            | idm::IDM_SEARCH_MARKEDTOCLIP
+            | idm::IDM_SEARCH_STYLE1TOCLIP
+            | idm::IDM_SEARCH_STYLE2TOCLIP
+            | idm::IDM_SEARCH_STYLE3TOCLIP
+            | idm::IDM_SEARCH_STYLE4TOCLIP
+            | idm::IDM_SEARCH_STYLE5TOCLIP => Dispatch::NeedsDialog("mark"),
             _ => {
-                if idm::ALL_IDM.iter().any(|(v, _, _)| *v == cmd) {
+                if let Some(lang) = language_command(cmd) {
+                    if let Some(t) = self.active_tab_mut() {
+                        t.language = lang.to_owned();
+                    }
+                    Dispatch::Handled("Language set")
+                } else if idm::ALL_IDM.iter().any(|(v, _, _)| *v == cmd) {
                     Dispatch::NotImplemented
                 } else {
                     Dispatch::Unknown
@@ -1250,6 +1498,104 @@ pub fn language_for_ext(ext: &str) -> &'static str {
         .find(|l| l.ext.iter().any(|x| x.eq_ignore_ascii_case(&e)))
         .map(|l| l.name)
         .unwrap_or("Normal")
+}
+
+/// `IDM_LANG_*` 菜单命令 → langs_96.tsv 语言名。
+pub fn language_command(cmd: u32) -> Option<&'static str> {
+    Some(match cmd {
+        idm::IDM_LANG_C => "c",
+        idm::IDM_LANG_CPP => "cpp",
+        idm::IDM_LANG_JAVA => "java",
+        idm::IDM_LANG_HTML => "html",
+        idm::IDM_LANG_XML => "xml",
+        idm::IDM_LANG_JS => "javascript",
+        idm::IDM_LANG_PHP => "php",
+        idm::IDM_LANG_ASP => "asp",
+        idm::IDM_LANG_CSS => "css",
+        idm::IDM_LANG_PASCAL => "pascal",
+        idm::IDM_LANG_PYTHON => "python",
+        idm::IDM_LANG_PERL => "perl",
+        idm::IDM_LANG_OBJC => "objc",
+        idm::IDM_LANG_ASCII | idm::IDM_LANG_TEXT => "normal",
+        idm::IDM_LANG_RC => "rc",
+        idm::IDM_LANG_MAKEFILE => "makefile",
+        idm::IDM_LANG_INI => "ini",
+        idm::IDM_LANG_SQL => "sql",
+        idm::IDM_LANG_VB => "vb",
+        idm::IDM_LANG_BATCH => "batch",
+        idm::IDM_LANG_CS => "cs",
+        idm::IDM_LANG_LUA => "lua",
+        idm::IDM_LANG_TEX | idm::IDM_LANG_LATEX => "latex",
+        idm::IDM_LANG_FORTRAN => "fortran",
+        idm::IDM_LANG_FORTRAN_77 => "fortran77",
+        idm::IDM_LANG_BASH => "bash",
+        idm::IDM_LANG_FLASH => "actionscript",
+        idm::IDM_LANG_NSIS => "nsis",
+        idm::IDM_LANG_TCL => "tcl",
+        idm::IDM_LANG_LISP => "lisp",
+        idm::IDM_LANG_SCHEME => "scheme",
+        idm::IDM_LANG_ASM => "asm",
+        idm::IDM_LANG_DIFF => "diff",
+        idm::IDM_LANG_PROPS => "props",
+        idm::IDM_LANG_PS => "postscript",
+        idm::IDM_LANG_RUBY => "ruby",
+        idm::IDM_LANG_SMALLTALK => "smalltalk",
+        idm::IDM_LANG_VHDL => "vhdl",
+        idm::IDM_LANG_CAML => "caml",
+        idm::IDM_LANG_KIX => "kix",
+        idm::IDM_LANG_ADA => "ada",
+        idm::IDM_LANG_VERILOG => "verilog",
+        idm::IDM_LANG_AU3 => "autoit",
+        idm::IDM_LANG_MATLAB => "matlab",
+        idm::IDM_LANG_HASKELL => "haskell",
+        idm::IDM_LANG_INNO => "inno",
+        idm::IDM_LANG_CMAKE => "cmake",
+        idm::IDM_LANG_YAML => "yaml",
+        idm::IDM_LANG_COBOL => "cobol",
+        idm::IDM_LANG_D => "d",
+        idm::IDM_LANG_GUI4CLI => "gui4cli",
+        idm::IDM_LANG_POWERSHELL => "powershell",
+        idm::IDM_LANG_R => "r",
+        idm::IDM_LANG_JSP => "jsp",
+        idm::IDM_LANG_COFFEESCRIPT => "coffeescript",
+        idm::IDM_LANG_JSON => "json",
+        idm::IDM_LANG_BAANC => "baanc",
+        idm::IDM_LANG_SREC => "srec",
+        idm::IDM_LANG_IHEX => "ihex",
+        idm::IDM_LANG_TEHEX => "tehex",
+        idm::IDM_LANG_SWIFT => "swift",
+        idm::IDM_LANG_ASN1 => "asn1",
+        idm::IDM_LANG_AVS => "avs",
+        idm::IDM_LANG_BLITZBASIC => "blitzbasic",
+        idm::IDM_LANG_PUREBASIC => "purebasic",
+        idm::IDM_LANG_FREEBASIC => "freebasic",
+        idm::IDM_LANG_CSOUND => "csound",
+        idm::IDM_LANG_ERLANG => "erlang",
+        idm::IDM_LANG_ESCRIPT => "escript",
+        idm::IDM_LANG_FORTH => "forth",
+        idm::IDM_LANG_MMIXAL => "mmixal",
+        idm::IDM_LANG_NIM => "nim",
+        idm::IDM_LANG_NNCRONTAB => "nncrontab",
+        idm::IDM_LANG_OSCRIPT => "oscript",
+        idm::IDM_LANG_REBOL => "rebol",
+        idm::IDM_LANG_REGISTRY => "registry",
+        idm::IDM_LANG_RUST => "rust",
+        idm::IDM_LANG_SPICE => "spice",
+        idm::IDM_LANG_TXT2TAGS => "txt2tags",
+        idm::IDM_LANG_VISUALPROLOG => "visualprolog",
+        idm::IDM_LANG_TYPESCRIPT => "typescript",
+        idm::IDM_LANG_JSON5 => "json5",
+        idm::IDM_LANG_MSSQL => "mssql",
+        idm::IDM_LANG_GDSCRIPT => "gdscript",
+        idm::IDM_LANG_HOLLYWOOD => "hollywood",
+        idm::IDM_LANG_GOLANG => "go",
+        idm::IDM_LANG_RAKU => "raku",
+        idm::IDM_LANG_TOML => "toml",
+        idm::IDM_LANG_SAS => "sas",
+        idm::IDM_LANG_ERRORLIST => "errorlist",
+        idm::IDM_LANG_ESCSEQ => "escseq",
+        _ => return None,
+    })
 }
 
 #[cfg(test)]
@@ -1363,7 +1709,10 @@ mod tests {
     fn dispatch_unknown_vs_not_implemented() {
         let mut s = ShellState::new();
         assert_eq!(s.dispatch(0xDEAD_BEEF), Dispatch::Unknown);
-        assert_eq!(s.dispatch(idm::IDM_FILE_PRINT), Dispatch::NotImplemented);
+        assert_eq!(
+            s.dispatch(idm::IDM_MACRO_STARTRECORDINGMACRO),
+            Dispatch::NotImplemented
+        );
         let known: usize = idm::ALL_IDM
             .iter()
             .filter(|(v, _, _)| s.dispatch(*v) != Dispatch::Unknown)

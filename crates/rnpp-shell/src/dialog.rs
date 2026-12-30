@@ -230,7 +230,6 @@ impl ShellState {
 mod tests {
     use super::*;
     use crate::idm;
-    use crate::state::Dispatch;
 
     #[test]
     fn find_and_replace_dialog_flow() {

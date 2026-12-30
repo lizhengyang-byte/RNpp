@@ -535,7 +535,7 @@ pub fn spaces_to_tabs(ed: &mut Editor, width: usize, all: bool) -> Result<bool, 
                     out
                 } else {
                     let indent_len = line.len() - line.trim_start_matches(' ').len();
-                    let (indent, rest) = line.split_at(indent_len);
+                    let (_indent, rest) = line.split_at(indent_len);
                     format!(
                         "{}{}",
                         "\t".repeat(indent_len / width),
@@ -676,4 +676,60 @@ mod tests_p17 {
         assert_eq!(&d[4..5], "-");
         assert_eq!(now_string(false).len(), 19);
     }
+}
+
+pub fn random_case(s: &str) -> String {
+    let mut seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0x9E37_79B9);
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        if (seed >> 33) & 1 == 0 {
+            out.extend(c.to_uppercase());
+        } else {
+            out.extend(c.to_lowercase());
+        }
+    }
+    out
+}
+
+pub fn sort_decimal(text: &str, sep: u8, desc: bool) -> String {
+    let mut lines = split_lines(text);
+    let key = |s: &str| -> f64 {
+        let t: String = s
+            .trim()
+            .chars()
+            .map(|c| if c as u32 == sep as u32 { '.' } else { c })
+            .collect();
+        t.parse::<f64>().unwrap_or(f64::INFINITY)
+    };
+    lines.items.sort_by(|a, b| {
+        key(a)
+            .partial_cmp(&key(b))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    if desc {
+        lines.items.reverse();
+    }
+    lines.join()
+}
+
+pub fn shuffle_lines(text: &str) -> String {
+    let mut lines = split_lines(text);
+    let mut seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0x1234_5678);
+    for i in (1..lines.items.len()).rev() {
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        let j = ((seed >> 33) as usize) % (i + 1);
+        lines.items.swap(i, j);
+    }
+    lines.join()
 }
