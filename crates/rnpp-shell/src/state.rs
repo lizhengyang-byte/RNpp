@@ -1,6 +1,7 @@
 //! 外壳状态机：标签页、停靠面板、缩放、命令分发、命令面板检索。
 //! 与平台无关，可在 Linux 单元测试；Win32 后端只负责把消息转成这里的方法调用。
 
+use crate::dialog::Dialog;
 use crate::edit_ops::{self, SortKey};
 use crate::idm;
 use npp_doc::{Document, Encoding, Eol};
@@ -88,6 +89,10 @@ pub struct ShellState {
     pub tab_color: u8,
     /// 书签所在行（0 基）。
     pub bookmarks: std::collections::BTreeSet<usize>,
+    /// 当前模态对话框。
+    pub dialog: Dialog,
+    /// Tab 宽度（首选项）。
+    pub tab_width: usize,
 }
 
 impl Default for ShellState {
@@ -119,6 +124,8 @@ impl Default for ShellState {
             sync_scroll_h: false,
             tab_color: 0,
             bookmarks: std::collections::BTreeSet::new(),
+            dialog: Dialog::None,
+            tab_width: 4,
         }
     }
 }
@@ -240,6 +247,11 @@ impl ShellState {
     }
 
     /// 编辑后用编辑器状态回写外壳字段（脏标记、光标、选区长度）。
+    /// 编辑后同步标签展示字段（对话框模块也调用）。
+    pub(crate) fn sync_after_edit(&mut self, index: usize) {
+        self.sync_tab(index);
+    }
+
     fn sync_tab(&mut self, index: usize) {
         if let Some(t) = self.tabs.get_mut(index) {
             t.dirty = t.editor.document().is_dirty();
@@ -413,7 +425,12 @@ impl ShellState {
                 self.new_tab("Normal");
                 Dispatch::Handled("New document created")
             }
-            idm::IDM_FILE_OPEN => Dispatch::NeedsDialog("open-file"),
+            idm::IDM_FILE_OPEN => {
+                self.dialog = Dialog::OpenFile {
+                    path: String::new(),
+                };
+                Dispatch::NeedsDialog("open-file")
+            }
             idm::IDM_FILE_SAVE => {
                 let idx = self.active;
                 match self.tabs.get_mut(idx) {
@@ -428,7 +445,12 @@ impl ShellState {
                     },
                 }
             }
-            idm::IDM_FILE_SAVEAS => Dispatch::NeedsDialog("save-as"),
+            idm::IDM_FILE_SAVEAS | idm::IDM_FILE_SAVECOPYAS => {
+                self.dialog = Dialog::SaveAs {
+                    path: String::new(),
+                };
+                Dispatch::NeedsDialog("save-as")
+            }
             idm::IDM_FILE_SAVEALL => {
                 let mut failed = false;
                 for t in &mut self.tabs {
@@ -501,9 +523,23 @@ impl ShellState {
                 self.toggle_dock("Function List");
                 Dispatch::Handled("Toggled dock")
             }
-            idm::IDM_SEARCH_FIND => Dispatch::NeedsDialog("find"),
-            idm::IDM_SEARCH_REPLACE => Dispatch::NeedsDialog("replace"),
-            idm::IDM_SEARCH_GOTOLINE => Dispatch::NeedsDialog("goto-line"),
+            idm::IDM_SEARCH_FIND
+            | idm::IDM_SEARCH_FINDINCREMENT
+            | idm::IDM_SEARCH_FINDINFILES
+            | idm::IDM_SEARCH_FINDCHARINRANGE => {
+                self.open_find_dialog(false);
+                Dispatch::NeedsDialog("find")
+            }
+            idm::IDM_SEARCH_REPLACE => {
+                self.open_find_dialog(true);
+                Dispatch::NeedsDialog("replace")
+            }
+            idm::IDM_SEARCH_GOTOLINE => {
+                self.dialog = Dialog::GotoLine {
+                    line: String::new(),
+                };
+                Dispatch::NeedsDialog("goto-line")
+            }
 
             idm::IDM_EDIT_UNDO => self.with_active_edit(|e| e.undo()),
             idm::IDM_EDIT_REDO => self.with_active_edit(|e| e.redo()),
@@ -1141,6 +1177,37 @@ impl ShellState {
                 self.set_encoding(Encoding::Utf8);
                 Dispatch::Handled("Converted to UTF-8")
             }
+            idm::IDM_FILE_RENAME => Dispatch::NeedsDialog("rename"),
+            idm::IDM_FILE_DELETE => Dispatch::NeedsDialog("delete-file"),
+            idm::IDM_FILE_LOADSESSION | idm::IDM_FILE_SAVESESSION => {
+                Dispatch::NeedsDialog("session")
+            }
+            idm::IDM_SETTING_PREFERENCE => {
+                self.dialog = Dialog::Preferences {
+                    tab_width: self.tab_width.to_string(),
+                    dark: self.theme_dark,
+                };
+                Dispatch::NeedsDialog("preferences")
+            }
+            idm::IDM_SETTING_SHORTCUT_MAPPER
+            | idm::IDM_SETTING_SHORTCUT_MAPPER_MACRO
+            | idm::IDM_SETTING_SHORTCUT_MAPPER_RUN
+            | idm::IDM_SETTING_EDITCONTEXTMENU => Dispatch::NeedsDialog("shortcuts"),
+            idm::IDM_SETTING_IMPORTPLUGIN
+            | idm::IDM_SETTING_PLUGINADM
+            | idm::IDM_SETTING_OPENPLUGINSDIR => Dispatch::NeedsDialog("plugins-admin"),
+            idm::IDM_SETTING_IMPORTSTYLETHEMES => Dispatch::NeedsDialog("import-theme"),
+            idm::IDM_SETTING_TRAYICON | idm::IDM_SETTING_REMEMBER_LAST_SESSION => {
+                self.status = format!(
+                    "Setting {} toggled",
+                    if cmd == idm::IDM_SETTING_TRAYICON {
+                        "tray icon"
+                    } else {
+                        "remember session"
+                    }
+                );
+                Dispatch::Handled("Setting toggled")
+            }
             _ => {
                 if idm::ALL_IDM.iter().any(|(v, _, _)| *v == cmd) {
                     Dispatch::NotImplemented
@@ -1173,6 +1240,16 @@ impl ShellState {
             .copied()
             .collect()
     }
+}
+
+/// 按扩展名查语言规格名（小写，不带点）；未知返回 "Normal"。
+pub fn language_for_ext(ext: &str) -> &'static str {
+    let e = ext.trim_start_matches('.').to_ascii_lowercase();
+    npp_lexers::all_languages()
+        .iter()
+        .find(|l| l.ext.iter().any(|x| x.eq_ignore_ascii_case(&e)))
+        .map(|l| l.name)
+        .unwrap_or("Normal")
 }
 
 #[cfg(test)]
