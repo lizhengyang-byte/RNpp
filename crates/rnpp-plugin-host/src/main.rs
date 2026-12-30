@@ -52,6 +52,121 @@ mod imp {
         fn GetProcAddress(m: *mut c_void, name: *const u8) -> *mut c_void;
         fn GetLastError() -> u32;
         fn FreeLibrary(m: *mut c_void) -> i32;
+        fn GetModuleHandleW(name: *const u16) -> *mut c_void;
+        fn ExitProcess(code: u32) -> !;
+        fn TerminateProcess(h: *mut c_void, code: u32) -> i32;
+        fn GetCurrentProcess() -> *mut c_void;
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn RegisterClassW(wc: *const WndClassW) -> u16;
+        fn CreateWindowExW(
+            ex_style: u32, class_name: *const u16, window_name: *const u16, style: u32,
+            x: i32, y: i32, w: i32, h: i32, parent: *mut c_void,
+            menu: *mut c_void, instance: *mut c_void, param: *mut c_void,
+        ) -> *mut c_void;
+        fn DefWindowProcW(hwnd: *mut c_void, msg: u32, wp: usize, lp: isize) -> isize;
+    }
+
+    #[repr(C)]
+    struct WndClassW {
+        style: u32,
+        wnd_proc: Option<unsafe extern "system" fn(*mut c_void, u32, usize, isize) -> isize>,
+        cls_extra: i32,
+        wnd_extra: i32,
+        instance: *mut c_void,
+        icon: *mut c_void,
+        cursor: *mut c_void,
+        background: *mut c_void,
+        menu_name: *const u16,
+        class_name: *const u16,
+    }
+
+    const NPPM_GETCURRENTSCINTILLA: u32 = 0x400 + 1000 + 4;
+    const NPPM_GETPLUGINSCONFIGDIR: u32 = 0x400 + 1000 + 46;
+    const NPPM_GETNPPVERSION: u32 = 0x400 + 1000 + 50;
+    const NPPM_GETNPPDIRECTORY: u32 = 0x400 + 3000 + 7;
+
+    static PROBE_CFG_DIR: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
+    static PROBE_NPP_DIR: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
+
+    unsafe fn write_wide_buf(ptr: *mut u16, len: usize, s: &[u16]) {
+        if ptr.is_null() || len == 0 {
+            return;
+        }
+        let n = (s.len()).min(len - 1);
+        for i in 0..n {
+            *ptr.add(i) = s[i];
+        }
+        *ptr.add(n) = 0;
+    }
+
+    unsafe extern "system" fn probe_wnd_proc(
+        hwnd: *mut c_void, msg: u32, wp: usize, lp: isize,
+    ) -> isize {
+        match msg {
+            NPPM_GETCURRENTSCINTILLA => {
+                if lp != 0 {
+                    *(lp as *mut i32) = 0;
+                }
+                1
+            }
+            NPPM_GETNPPVERSION => ((8u32 << 16) | 9u32) as isize,
+            NPPM_GETPLUGINSCONFIGDIR => {
+                if let Some(d) = PROBE_CFG_DIR.get() {
+                    write_wide_buf(lp as *mut u16, wp, d);
+                    1
+                } else {
+                    0
+                }
+            }
+            NPPM_GETNPPDIRECTORY => {
+                if let Some(d) = PROBE_NPP_DIR.get() {
+                    write_wide_buf(lp as *mut u16, wp, d);
+                    1
+                } else {
+                    0
+                }
+            }
+            _ => DefWindowProcW(hwnd, msg, wp, lp),
+        }
+    }
+
+    unsafe fn make_probe_window() -> *mut c_void {
+        let dir = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+            .unwrap_or_else(|| std::path::PathBuf::from("."));
+        let cfg = dir.join("plugin-config");
+        let _ = std::fs::create_dir_all(&cfg);
+        let to_wide = |p: &Path| -> Vec<u16> {
+            p.as_os_str().encode_wide().chain(std::iter::once(0)).collect()
+        };
+        let cfg_w = to_wide(&cfg);
+        let npp_w = to_wide(&dir);
+        let _ = PROBE_CFG_DIR.set(cfg_w.clone());
+        let _ = PROBE_NPP_DIR.set(npp_w);
+        let cls: Vec<u16> = "RNppPluginProbe".encode_utf16().chain(std::iter::once(0)).collect();
+        let inst = GetModuleHandleW(std::ptr::null());
+        let wc = WndClassW {
+            style: 0,
+            wnd_proc: Some(probe_wnd_proc),
+            cls_extra: 0,
+            wnd_extra: 0,
+            instance: inst,
+            icon: std::ptr::null_mut(),
+            cursor: std::ptr::null_mut(),
+            background: std::ptr::null_mut(),
+            menu_name: std::ptr::null(),
+            class_name: cls.as_ptr(),
+        };
+        let _ = RegisterClassW(&wc);
+        let title: Vec<u16> = "RNpp".encode_utf16().chain(std::iter::once(0)).collect();
+        CreateWindowExW(
+            0, cls.as_ptr(), title.as_ptr(), 0, 0, 0, 800, 600,
+            std::ptr::null_mut(), std::ptr::null_mut(), inst, std::ptr::null_mut(),
+        )
     }
 
     type FnSetInfo = unsafe extern "C" fn(NppData);
@@ -130,12 +245,14 @@ mod imp {
         let get_name: FnGetName = std::mem::transmute(p_name.unwrap());
         let get_funcs: FnGetFuncs = std::mem::transmute(p_funcs.unwrap());
 
-        // 真实 Notepad++ 会传主窗口与两个 Scintilla 句柄；此处传空句柄，
-        // 插件若只在 setInfo 保存句柄则正常。
+        // 真实 Notepad++ 会传主窗口与两个 Scintilla 句柄。探针创建隐藏窗口并应答
+        // 基础 NPPM 查询，避免插件在 setInfo 阶段因空路径抛异常。
+        let hwnd = make_probe_window();
+        let npp = if hwnd.is_null() { std::ptr::null_mut() } else { hwnd };
         set_info(NppData {
-            npp: std::ptr::null_mut(),
-            scintilla_main: std::ptr::null_mut(),
-            scintilla_second: std::ptr::null_mut(),
+            npp,
+            scintilla_main: npp,
+            scintilla_second: npp,
         });
         let name = read_wstr(get_name(), 128);
         let mut nb: i32 = 0;
@@ -199,10 +316,13 @@ mod imp {
                 if ok { "PASS" } else { "FAIL" }
             );
         }
-        if all_ok {
-            0
-        } else {
-            1
+        let code = if all_ok { 0 } else { 1 };
+        // 插件可能创建线程或挂接退出流程阻塞退出；探针完成输出后直接终止进程。
+        use std::io::Write;
+        let _ = std::io::stdout().flush();
+        unsafe {
+            TerminateProcess(GetCurrentProcess(), code as u32);
+            ExitProcess(code as u32)
         }
     }
 }
